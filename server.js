@@ -1,4 +1,4 @@
-// Sawalif - random voice calls to practice English
+// Jalsa English - random voice calls to practice English
 // Matching + WebRTC signaling over Socket.io. Audio flows peer-to-peer.
 
 const express = require("express");
@@ -161,6 +161,12 @@ io.on("connection", (socket) => {
     if (pid && Number.isInteger(index)) io.to(pid).emit("question", index);
   });
 
+  // Ready phrases: relay the phrase number to the partner (0-4 only)
+  socket.on("phrase", (index) => {
+    const pid = partners.get(socket.id);
+    if (pid && Number.isInteger(index) && index >= 0 && index < 5) io.to(pid).emit("phrase", index);
+  });
+
   socket.on("leave", () => {
     endPair(socket, "left");
     removeFromQueue(socket);
@@ -196,5 +202,5 @@ io.on("connection", (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Sawalif running on http://localhost:${PORT}`);
+  console.log(`Jalsa English running on http://localhost:${PORT}`);
 });
