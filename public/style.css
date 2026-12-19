@@ -63,7 +63,7 @@ button, input, select { font: inherit; color: inherit; }
 .online { color: var(--muted); font-size: 13px; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; }
 
-main { max-width: 480px; margin: 0 auto; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); }
+main { max-width: 480px; margin: 0 auto; padding: 36px 16px calc(24px + env(safe-area-inset-bottom)); }
 
 .screen { display: none; }
 .screen.active { display: block; animation: fade 0.25s ease; }
