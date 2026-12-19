@@ -4,7 +4,7 @@
   // ---------- text ----------
   const T = {
     ar: {
-      brand: "سوالف", online: "متصل الحين",
+      brand: "ممارسة إنقليزي", online: "متصل الحين",
       heroTitle: "تكلّم إنجليزي مع شخص يتعلم مثلك",
       heroSub: "مكالمة صوتية مع شخص عشوائي. مجانية، بدون تسجيل.",
       name: "اسمك", namePh: "مثلًا: محمد", iam: "أنا", man: "رجل", woman: "امرأة",
@@ -26,12 +26,12 @@
       bannedTitle: "تم إيقافك مؤقتًا", bannedSub: (h) => `وصلتنا بلاغات عن حسابك. تقدر ترجع بعد ${h} ساعة.`,
       timeUp: "خلص وقت المكالمة.",
       errName: "اكتب اسمك.", errGender: "اختر رجل أو امرأة.", errAdult: "لازم تأكد إن عمرك 18 أو أكثر.",
-      errMic: "نحتاج إذن المايك عشان المكالمة. فعّله من إعدادات المتصفح وجرّب مرة ثانية.",
+      errMic: "ما قدرنا نشغّل المايك. حدّث الصفحة واضغط ابدأ مكالمة واختر السماح. لو ما زبط: الإعدادات ← التطبيقات ← Safari ← الميكروفون ← اسأل أو سماح.",
       errConn: "انقطع الاتصال بالسيرفر. جاري المحاولة...",
-      langBtn: "English", title: "سوالف | تكلّم إنجليزي مع ناس حقيقيين",
+      langBtn: "English", title: "ممارسة إنقليزي | تكلّم إنجليزي مع ناس حقيقيين",
     },
     en: {
-      brand: "Sawalif", online: "online now",
+      brand: "Practice English", online: "online now",
       heroTitle: "Speak English with someone learning like you",
       heroSub: "A voice call with a random person. Free, no sign-up.",
       name: "Your name", namePh: "e.g. Mohammed", iam: "I am", man: "A man", woman: "A woman",
@@ -53,9 +53,9 @@
       bannedTitle: "You're temporarily blocked", bannedSub: (h) => `We received reports about you. You can come back in ${h} hours.`,
       timeUp: "Call time is up.",
       errName: "Enter your name.", errGender: "Choose man or woman.", errAdult: "Please confirm you're 18 or older.",
-      errMic: "We need microphone access for the call. Allow it in your browser settings and try again.",
+      errMic: "We couldn't turn on your microphone. Reload, tap Start a call and choose Allow. On iPhone: Settings > Apps > Safari > Microphone > Ask or Allow.",
       errConn: "Lost connection to the server. Retrying...",
-      langBtn: "العربية", title: "Sawalif | Practice English with real people",
+      langBtn: "العربية", title: "Practice English | Talk with real people",
     },
   };
 
@@ -220,7 +220,8 @@
     if (!adult) return (err.textContent = t("errAdult"));
     err.textContent = "";
 
-    if (!(await ensureMic())) return (err.textContent = t("errMic"));
+    const mic = await ensureMic();
+    if (mic !== true) return (err.textContent = t("errMic") + (mic ? ` (${mic})` : ""));
 
     store.set("name", name); store.set("gender", gender); store.set("pref", pref);
     store.set("level", level); store.set("topic", topic);
@@ -230,16 +231,22 @@
 
   async function ensureMic() {
     if (localStream && localStream.getAudioTracks().some((tr) => tr.readyState === "live")) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return "NoMediaDevices";
     try {
       localStream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        video: false,
       });
-      setMuted(false);
-      return true;
-    } catch {
-      return false;
+    } catch (e1) {
+      // Some phones reject the extra audio options: retry with the simplest request
+      if (e1 && e1.name === "NotAllowedError") return e1.name;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e2) {
+        return (e2 && e2.name) || "Error";
+      }
     }
+    setMuted(false);
+    return true;
   }
 
   function findPartner() {
@@ -424,7 +431,7 @@
   );
 
   $("again-btn").addEventListener("click", async () => {
-    if (!joinInfo || !(await ensureMic())) return show("home");
+    if (!joinInfo || (await ensureMic()) !== true) return show("home");
     findPartner();
   });
   $("home-btn").addEventListener("click", () => show("home"));

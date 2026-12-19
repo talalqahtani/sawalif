@@ -203,4 +203,9 @@ input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px va
 .rate .ghost { width: 72px; font-size: 24px; margin: 0; }
 .rate .ghost.chosen { border-color: var(--brand); background: var(--brand-soft); }
 
+@media (max-width: 420px) {
+  .online [data-i18n] { display: none; }
+  .brand { font-size: 16px; }
+}
+
 html[dir="ltr"] body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
