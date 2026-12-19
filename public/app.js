@@ -114,7 +114,7 @@
   const form = $("join-form");
   // Restore saved choices
   $("name").value = store.get("name") || "";
-  ["gender", "pref", "level"].forEach((n) => {
+  ["gender", "pref"].forEach((n) => {
     const v = store.get(n);
     const el = v && form.querySelector(`input[name="${n}"][value="${v}"]`);
     if (el) el.checked = true;
@@ -126,12 +126,10 @@
     const name = $("name").value.trim();
     const gender = form.querySelector('input[name="gender"]:checked')?.value;
     const pref = form.querySelector('input[name="pref"]:checked')?.value || "any";
-    const level = form.querySelector('input[name="level"]:checked')?.value;
     const adult = $("adult").checked;
 
     if (!name) return (err.textContent = t("errName"));
     if (!gender) return (err.textContent = t("errGender"));
-    if (!level) return (err.textContent = t("errLevel"));
     if (!adult) return (err.textContent = t("errAdult"));
     err.textContent = "";
 
@@ -139,8 +137,7 @@
     if (mic !== true) return (err.textContent = t("errMic") + (mic ? ` (${mic})` : ""));
 
     store.set("name", name); store.set("gender", gender); store.set("pref", pref);
-    store.set("level", level);
-    joinInfo = { name, gender, pref, level, adult: true };
+    joinInfo = { name, gender, pref, level: "any", adult: true };
     findPartner();
   });
 
