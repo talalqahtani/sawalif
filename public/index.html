@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>سوالف | تكلّم إنجليزي مع ناس حقيقيين</title>
+  <meta name="description" content="مكالمة صوتية مجانية مع شخص يتعلم الإنجليزي مثلك. اختر مستواك والموضوع وابدأ." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial'>S</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">
+      <span class="logo">S</span>
+      <span data-i18n="brand">سوالف</span>
+    </a>
+    <div class="top-right">
+      <span class="online"><span class="dot"></span><span id="online-count">0</span> <span data-i18n="online">متصل الحين</span></span>
+      <button id="lang-btn" class="ghost small" type="button">English</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section id="screen-home" class="screen active">
+      <h1 data-i18n="heroTitle">تكلّم إنجليزي مع شخص يتعلم مثلك</h1>
+      <p class="sub" data-i18n="heroSub">مكالمة صوتية مع شخص عشوائي. مجانية، بدون تسجيل.</p>
+
+      <form id="join-form" novalidate>
+        <label class="field">
+          <span data-i18n="name">اسمك</span>
+          <input id="name" maxlength="20" autocomplete="given-name" data-i18n-ph="namePh" placeholder="مثلًا: محمد" />
+        </label>
+
+        <fieldset class="field">
+          <legend data-i18n="iam">أنا</legend>
+          <div class="seg">
+            <label><input type="radio" name="gender" value="m" /><span data-i18n="man">رجل</span></label>
+            <label><input type="radio" name="gender" value="f" /><span data-i18n="woman">امرأة</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend data-i18n="talkWith">أتكلم مع</legend>
+          <div class="seg">
+            <label><input type="radio" name="pref" value="any" checked /><span data-i18n="anyone">أي أحد</span></label>
+            <label><input type="radio" name="pref" value="same" /><span data-i18n="sameOnly">نفس الجنس فقط</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend data-i18n="level">مستواي</legend>
+          <div class="seg four">
+            <label><input type="radio" name="level" value="any" checked /><span data-i18n="lvlAny">أي مستوى</span></label>
+            <label><input type="radio" name="level" value="beginner" /><span data-i18n="lvlBeg">مبتدئ</span></label>
+            <label><input type="radio" name="level" value="intermediate" /><span data-i18n="lvlInt">متوسط</span></label>
+            <label><input type="radio" name="level" value="advanced" /><span data-i18n="lvlAdv">متقدم</span></label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span data-i18n="topic">الموضوع</span>
+          <select id="topic">
+            <option value="any" data-i18n="tAny">أي شي</option>
+            <option value="daily" data-i18n="tDaily">الحياة اليومية</option>
+            <option value="travel" data-i18n="tTravel">السفر</option>
+            <option value="work" data-i18n="tWork">الشغل والمقابلات</option>
+            <option value="movies" data-i18n="tMovies">أفلام ومسلسلات</option>
+            <option value="food" data-i18n="tFood">الأكل</option>
+            <option value="dreams" data-i18n="tDreams">أحلام وطموحات</option>
+          </select>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="adult" />
+          <span data-i18n="adult">عمري 18 سنة أو أكثر، وبكون محترم.</span>
+        </label>
+
+        <p id="form-error" class="error" role="alert"></p>
+        <button class="primary" type="submit" data-i18n="start">ابدأ مكالمة</button>
+        <p class="fine" data-i18n="privacy">المكالمات صوت فقط ولا تُسجّل. اسمك الأول بس هو اللي يظهر.</p>
+      </form>
+    </section>
+
+    <!-- Waiting -->
+    <section id="screen-wait" class="screen">
+      <div class="center">
+        <div class="pulse"><span></span></div>
+        <h2 data-i18n="searching">ندوّر لك على أحد...</h2>
+        <p class="sub" id="wait-hint" data-i18n="waitHint">لو طوّل الانتظار، جرّب "أي مستوى" أو "أي أحد".</p>
+        <div class="tip">
+          <span class="tip-label" data-i18n="wordOfDay">كلمة اليوم</span>
+          <strong id="tip-word"></strong>
+          <span id="tip-mean"></span>
+        </div>
+        <button id="cancel-btn" class="ghost" type="button" data-i18n="cancel">إلغاء</button>
+      </div>
+    </section>
+
+    <!-- Call -->
+    <section id="screen-call" class="screen">
+      <div class="call-head">
+        <div class="avatar" id="partner-initial">?</div>
+        <div>
+          <div class="partner-name" id="partner-name"></div>
+          <div class="status" id="call-status" data-i18n="connecting">جاري الاتصال...</div>
+        </div>
+        <div class="timer" id="timer">00:00</div>
+      </div>
+
+      <div class="card" id="question-card">
+        <span class="card-label" data-i18n="askThis">اسأل أو جاوب</span>
+        <p id="question" dir="ltr"></p>
+        <button id="new-q" class="ghost small" type="button" data-i18n="newQ">سؤال جديد</button>
+      </div>
+
+      <div class="controls">
+        <button id="mute-btn" class="round" type="button" aria-pressed="false">
+          <span class="ico">🎙️</span><span data-i18n="mute">كتم</span>
+        </button>
+        <button id="next-btn" class="round accent" type="button">
+          <span class="ico">⏭️</span><span data-i18n="next">التالي</span>
+        </button>
+        <button id="end-btn" class="round danger" type="button">
+          <span class="ico">✖</span><span data-i18n="end">إنهاء</span>
+        </button>
+      </div>
+      <button id="report-btn" class="link danger-text" type="button" data-i18n="report">إبلاغ عن هذا الشخص</button>
+      <audio id="remote-audio" autoplay playsinline></audio>
+    </section>
+
+    <!-- Ended -->
+    <section id="screen-end" class="screen">
+      <div class="center">
+        <h2 id="end-title" data-i18n="callEnded">انتهت المكالمة</h2>
+        <p class="sub" id="end-sub"></p>
+        <div id="rate-box">
+          <p data-i18n="howWas">كيف كانت المكالمة؟</p>
+          <div class="rate">
+            <button class="ghost" type="button" data-rate="up">👍</button>
+            <button class="ghost" type="button" data-rate="down">👎</button>
+          </div>
+        </div>
+        <p id="rate-thanks" class="sub hidden" data-i18n="thanks">شكرًا على رأيك!</p>
+        <button id="again-btn" class="primary" type="button" data-i18n="again">كلّم شخص جديد</button>
+        <button id="home-btn" class="ghost" type="button" data-i18n="home">الصفحة الرئيسية</button>
+        <button id="report-after" class="link danger-text" type="button" data-i18n="reportAfter">صار شي سيء؟ بلّغ عنه</button>
+      </div>
+    </section>
+
+    <!-- Banned -->
+    <section id="screen-banned" class="screen">
+      <div class="center">
+        <h2 data-i18n="bannedTitle">تم إيقافك مؤقتًا</h2>
+        <p class="sub" id="banned-sub"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
