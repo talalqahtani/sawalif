@@ -4,7 +4,7 @@
   // ---------- text ----------
   const T = {
     ar: {
-      brand: "جلسة إنجليزي", online: "متصل الحين",
+      brand: "جلسة إنجليزي", online: "الموجودين حالياً:",
       heroTitle: "ودك تمارس الإنجليزي بس ما عندك أحد؟",
       heroSub: "هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك", heroTags: "بدون كاميرا · بدون تسجيل · بدون إحراج",
       name: "اسمك", namePh: "اسمك الأول", iam: "أنا", man: "رجل", woman: "امرأة",
@@ -31,7 +31,7 @@
       langBtn: "English", title: "جلسة إنجليزي | ودك تمارس الإنجليزي بس ما عندك أحد؟",
     },
     en: {
-      brand: "Jalsa English", online: "online now",
+      brand: "Jalsa English", online: "Online now:",
       heroTitle: "Want to practice English but have no one to talk to?",
       heroSub: "Here you can talk in English with people learning just like you", heroTags: "No camera · No sign-up · No embarrassment",
       name: "Your name", namePh: "First name", iam: "I am", man: "A man", woman: "A woman",
