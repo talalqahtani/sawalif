@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ممارسة إنقليزي | تكلّم إنجليزي مع ناس حقيقيين</title>
-  <meta name="description" content="مكالمة صوتية مجانية مع شخص يتعلم الإنجليزي مثلك. اختر مستواك والموضوع وابدأ." />
+  <title>جلسة إنجليزي | ودك تمارس الإنجليزي بس ما عندك أحد؟</title>
+  <meta name="description" content="نوصلك بشخص بنفس مستواك ونعطيكم أسئلة تفتح السالفة. مكالمة صوتية مجانية لممارسة الإنجليزي." />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230f766e'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial'>E</text></svg>" />
+  <link rel="icon" href="/icon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,8 +16,7 @@
 <body>
   <header class="top">
     <a class="brand" href="/">
-      <span class="logo">م</span>
-      <span data-i18n="brand">ممارسة إنقليزي</span>
+      <img class="brand-logo" src="/logo.png" alt="جلسة إنجليزي" />
     </a>
     <div class="top-right">
       <span class="online"><span class="dot"></span><span id="online-count">0</span> <span data-i18n="online">متصل الحين</span></span>
@@ -27,13 +27,14 @@
   <main>
     <!-- Home -->
     <section id="screen-home" class="screen active">
-      <h1 data-i18n="heroTitle">تكلّم إنجليزي مع شخص يتعلم مثلك</h1>
-      <p class="sub" data-i18n="heroSub">مكالمة صوتية مع شخص عشوائي. مجانية، بدون تسجيل.</p>
+      <h1 data-i18n="heroTitle">ودك تمارس الإنجليزي بس ما عندك أحد؟</h1>
+      <p class="sub hero-sub" data-i18n="heroSub">هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك</p>
+      <p class="hero-tags" data-i18n="heroTags">بدون كاميرا · بدون تسجيل · بدون إحراج</p>
 
       <form id="join-form" novalidate>
         <label class="field">
           <span data-i18n="name">اسمك</span>
-          <input id="name" maxlength="20" autocomplete="given-name" data-i18n-ph="namePh" placeholder="مثلًا: محمد" />
+          <input id="name" maxlength="20" autocomplete="given-name" data-i18n-ph="namePh" placeholder="اسمك الأول" />
         </label>
 
         <fieldset class="field">
@@ -45,44 +46,31 @@
         </fieldset>
 
         <fieldset class="field">
-          <legend data-i18n="talkWith">أتكلم مع</legend>
+          <legend data-i18n="talkWith">أبي أسولف مع</legend>
           <div class="seg">
-            <label><input type="radio" name="pref" value="any" checked /><span data-i18n="anyone">أي أحد</span></label>
+            <label><input type="radio" name="pref" value="any" checked /><span data-i18n="anyone">الكل</span></label>
             <label><input type="radio" name="pref" value="same" /><span data-i18n="sameOnly">نفس الجنس فقط</span></label>
           </div>
         </fieldset>
 
         <fieldset class="field">
-          <legend data-i18n="level">مستواي</legend>
-          <div class="seg four">
-            <label><input type="radio" name="level" value="any" checked /><span data-i18n="lvlAny">أي مستوى</span></label>
+          <legend data-i18n="level">مستواك</legend>
+          <div class="seg three">
             <label><input type="radio" name="level" value="beginner" /><span data-i18n="lvlBeg">مبتدئ</span></label>
             <label><input type="radio" name="level" value="intermediate" /><span data-i18n="lvlInt">متوسط</span></label>
             <label><input type="radio" name="level" value="advanced" /><span data-i18n="lvlAdv">متقدم</span></label>
           </div>
         </fieldset>
 
-        <label class="field">
-          <span data-i18n="topic">الموضوع</span>
-          <select id="topic">
-            <option value="any" data-i18n="tAny">أي شي</option>
-            <option value="daily" data-i18n="tDaily">الحياة اليومية</option>
-            <option value="travel" data-i18n="tTravel">السفر</option>
-            <option value="work" data-i18n="tWork">الشغل والمقابلات</option>
-            <option value="movies" data-i18n="tMovies">أفلام ومسلسلات</option>
-            <option value="food" data-i18n="tFood">الأكل</option>
-            <option value="dreams" data-i18n="tDreams">أحلام وطموحات</option>
-          </select>
-        </label>
 
         <label class="check">
           <input type="checkbox" id="adult" />
-          <span data-i18n="adult">عمري 18 سنة أو أكثر، وبكون محترم.</span>
+          <span data-i18n="adult">عمري 18 سنة أو أكثر وألتزم بالاحترام وآداب المحادثة.</span>
         </label>
 
         <p id="form-error" class="error" role="alert"></p>
-        <button class="primary" type="submit" data-i18n="start">ابدأ مكالمة</button>
-        <p class="fine" data-i18n="privacy">المكالمات صوت فقط ولا تُسجّل. اسمك الأول بس هو اللي يظهر.</p>
+        <button class="primary" type="submit" data-i18n="start">دوّر لي أحد</button>
+        <p class="fine" data-i18n="privacy">صوت بس، ما نسجّل شي، وما يبان إلا اسمك الأول.</p>
       </form>
     </section>
 
@@ -91,7 +79,7 @@
       <div class="center">
         <div class="pulse"><span></span></div>
         <h2 data-i18n="searching">ندوّر لك على أحد...</h2>
-        <p class="sub" id="wait-hint" data-i18n="waitHint">لو طوّل الانتظار، جرّب "أي مستوى" أو "أي أحد".</p>
+        <p class="sub" id="wait-hint" data-i18n="waitHint">لو طوّل الانتظار، جرّب تختار "الكل".</p>
         <div class="tip">
           <span class="tip-label" data-i18n="wordOfDay">كلمة اليوم</span>
           <strong id="tip-word"></strong>
@@ -105,18 +93,17 @@
     <section id="screen-call" class="screen">
       <div class="call-head">
         <div class="avatar" id="partner-initial">?</div>
-        <div>
-          <div class="partner-name" id="partner-name"></div>
-          <div class="status" id="call-status" data-i18n="connecting">جاري الاتصال...</div>
-        </div>
+        <div class="partner-name" id="partner-name"></div>
+        <div class="status" id="call-status" data-i18n="connecting">جاري الاتصال...</div>
         <div class="timer" id="timer">00:00</div>
       </div>
 
-      <div class="card" id="question-card">
-        <span class="card-label" data-i18n="askThis">اسأل أو جاوب</span>
-        <p id="question" dir="ltr"></p>
-        <button id="new-q" class="ghost small" type="button" data-i18n="newQ">سؤال جديد</button>
-      </div>
+      <div id="phrase-feed" class="phrase-feed" aria-live="polite"></div>
+
+      <button id="phrases-btn" class="phrases-btn" type="button" aria-expanded="false">
+        💬 <span data-i18n="phrasesBtn">ما أعرف وش أقول</span>
+      </button>
+      <div id="phrases-panel" class="phrases-panel hidden"></div>
 
       <div class="controls">
         <button id="mute-btn" class="round" type="button" aria-pressed="false">

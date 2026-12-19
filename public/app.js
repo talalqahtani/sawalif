@@ -4,19 +4,19 @@
   // ---------- text ----------
   const T = {
     ar: {
-      brand: "ممارسة إنقليزي", online: "متصل الحين",
-      heroTitle: "تكلّم إنجليزي مع شخص يتعلم مثلك",
-      heroSub: "مكالمة صوتية مع شخص عشوائي. مجانية، بدون تسجيل.",
-      name: "اسمك", namePh: "مثلًا: محمد", iam: "أنا", man: "رجل", woman: "امرأة",
-      talkWith: "أتكلم مع", anyone: "أي أحد", sameOnly: "نفس الجنس فقط",
-      level: "مستواي", lvlAny: "أي مستوى", lvlBeg: "مبتدئ", lvlInt: "متوسط", lvlAdv: "متقدم",
-      topic: "الموضوع", tAny: "أي شي", tDaily: "الحياة اليومية", tTravel: "السفر",
+      brand: "جلسة إنجليزي", online: "متصل الحين",
+      heroTitle: "ودك تمارس الإنجليزي بس ما عندك أحد؟",
+      heroSub: "هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك", heroTags: "بدون كاميرا · بدون تسجيل · بدون إحراج",
+      name: "اسمك", namePh: "اسمك الأول", iam: "أنا", man: "رجل", woman: "امرأة",
+      talkWith: "أبي أسولف مع", anyone: "الكل", sameOnly: "نفس الجنس فقط",
+      level: "مستواك", lvlBeg: "مبتدئ", lvlInt: "متوسط", lvlAdv: "متقدم",
+      topic: "وش تبون تسولفون عنه؟", tAny: "أي شي", tDaily: "الحياة اليومية", tTravel: "السفر",
       tWork: "الشغل والمقابلات", tMovies: "أفلام ومسلسلات", tFood: "الأكل", tDreams: "أحلام وطموحات",
-      adult: "عمري 18 سنة أو أكثر، وبكون محترم.", start: "ابدأ مكالمة",
-      privacy: "المكالمات صوت فقط ولا تُسجّل. اسمك الأول بس هو اللي يظهر.",
-      searching: "ندوّر لك على أحد...", waitHint: "لو طوّل الانتظار، جرّب \"أي مستوى\" أو \"أي أحد\".",
+      adult: "عمري 18 سنة أو أكثر وألتزم بالاحترام وآداب المحادثة.", start: "دوّر لي أحد",
+      privacy: "صوت بس، ما نسجّل شي، وما يبان إلا اسمك الأول.",
+      searching: "ندوّر لك على أحد...", waitHint: "لو طوّل الانتظار، جرّب تختار \"الكل\".",
       wordOfDay: "كلمة اليوم", cancel: "إلغاء",
-      connecting: "جاري الاتصال...", live: "متصل", askThis: "اسأل أو جاوب", newQ: "سؤال جديد",
+      connecting: "جاري الاتصال...", live: "متصل", phrasesBtn: "ما أعرف وش أقول", sentLabel: "أرسلتها",
       mute: "كتم", unmute: "تشغيل", next: "التالي", end: "إنهاء", report: "إبلاغ عن هذا الشخص",
       callEnded: "انتهت المكالمة", partnerLeft: "الطرف الثاني طلع من المكالمة.",
       howWas: "كيف كانت المكالمة؟", thanks: "شكرًا على رأيك!",
@@ -25,25 +25,25 @@
       confirmReport: "متأكد تبي تبلّغ عن هذا الشخص؟ بتنتهي المكالمة.",
       bannedTitle: "تم إيقافك مؤقتًا", bannedSub: (h) => `وصلتنا بلاغات عن حسابك. تقدر ترجع بعد ${h} ساعة.`,
       timeUp: "خلص وقت المكالمة.",
-      errName: "اكتب اسمك.", errGender: "اختر رجل أو امرأة.", errAdult: "لازم تأكد إن عمرك 18 أو أكثر.",
-      errMic: "ما قدرنا نشغّل المايك. حدّث الصفحة واضغط ابدأ مكالمة واختر السماح. لو ما زبط: الإعدادات ← التطبيقات ← Safari ← الميكروفون ← اسأل أو سماح.",
+      errName: "اكتب اسمك.", errGender: "اختر رجل أو امرأة.", errAdult: "لازم تضغط على مربع العمر والالتزام عشان تكمل.", errLevel: "اختر مستواك.",
+      errMic: "ما قدرنا نشغّل المايك. حدّث الصفحة واضغط دوّر لي أحد واختر السماح. لو ما زبط: الإعدادات ← التطبيقات ← Safari ← الميكروفون ← اسأل أو سماح.",
       errConn: "انقطع الاتصال بالسيرفر. جاري المحاولة...",
-      langBtn: "English", title: "ممارسة إنقليزي | تكلّم إنجليزي مع ناس حقيقيين",
+      langBtn: "English", title: "جلسة إنجليزي | ودك تمارس الإنجليزي بس ما عندك أحد؟",
     },
     en: {
-      brand: "Practice English", online: "online now",
-      heroTitle: "Speak English with someone learning like you",
-      heroSub: "A voice call with a random person. Free, no sign-up.",
-      name: "Your name", namePh: "e.g. Mohammed", iam: "I am", man: "A man", woman: "A woman",
-      talkWith: "Talk with", anyone: "Anyone", sameOnly: "Same gender only",
-      level: "My level", lvlAny: "Any", lvlBeg: "Beginner", lvlInt: "Intermediate", lvlAdv: "Advanced",
-      topic: "Topic", tAny: "Anything", tDaily: "Daily life", tTravel: "Travel",
+      brand: "Jalsa English", online: "online now",
+      heroTitle: "Want to practice English but have no one to talk to?",
+      heroSub: "Here you can talk in English with people learning just like you", heroTags: "No camera · No sign-up · No embarrassment",
+      name: "Your name", namePh: "First name", iam: "I am", man: "A man", woman: "A woman",
+      talkWith: "I want to talk with", anyone: "Everyone", sameOnly: "Same gender only",
+      level: "Your level", lvlBeg: "Beginner", lvlInt: "Intermediate", lvlAdv: "Advanced",
+      topic: "What do you want to talk about?", tAny: "Anything", tDaily: "Daily life", tTravel: "Travel",
       tWork: "Work & interviews", tMovies: "Movies & shows", tFood: "Food", tDreams: "Dreams & goals",
-      adult: "I'm 18 or older, and I'll be respectful.", start: "Start a call",
-      privacy: "Calls are voice only and never recorded. Only your first name is shown.",
-      searching: "Finding someone for you...", waitHint: "Taking long? Try \"Any\" level or \"Anyone\".",
+      adult: "I'm 18 or older and I'll stay respectful and polite.", start: "Find me someone",
+      privacy: "Voice only. Nothing is recorded. Only your first name is shown.",
+      searching: "Finding someone for you...", waitHint: "Taking long? Try choosing \"Everyone\".",
       wordOfDay: "Word of the day", cancel: "Cancel",
-      connecting: "Connecting...", live: "Connected", askThis: "Ask or answer", newQ: "New question",
+      connecting: "Connecting...", live: "Connected", phrasesBtn: "I don't know what to say", sentLabel: "Sent",
       mute: "Mute", unmute: "Unmute", next: "Next", end: "End", report: "Report this person",
       callEnded: "Call ended", partnerLeft: "The other person left the call.",
       howWas: "How was the call?", thanks: "Thanks for the feedback!",
@@ -52,76 +52,13 @@
       confirmReport: "Report this person? The call will end.",
       bannedTitle: "You're temporarily blocked", bannedSub: (h) => `We received reports about you. You can come back in ${h} hours.`,
       timeUp: "Call time is up.",
-      errName: "Enter your name.", errGender: "Choose man or woman.", errAdult: "Please confirm you're 18 or older.",
-      errMic: "We couldn't turn on your microphone. Reload, tap Start a call and choose Allow. On iPhone: Settings > Apps > Safari > Microphone > Ask or Allow.",
+      errName: "Enter your name.", errGender: "Choose man or woman.", errAdult: "Please tick the age and respect box to continue.", errLevel: "Choose your level.",
+      errMic: "We couldn't turn on your microphone. Reload, tap Find me someone and choose Allow. On iPhone: Settings > Apps > Safari > Microphone > Ask or Allow.",
       errConn: "Lost connection to the server. Retrying...",
-      langBtn: "العربية", title: "Practice English | Talk with real people",
+      langBtn: "العربية", title: "Jalsa English | Practice English with real people",
     },
   };
 
-  const QUESTIONS = {
-    daily: [
-      "What does a normal day look like for you?",
-      "What's the best thing that happened to you this week?",
-      "Are you a morning person or a night person? Why?",
-      "What do you usually do on weekends?",
-      "What's a small habit that makes your day better?",
-      "Describe your city to someone who has never been there.",
-      "What app do you use the most, and why?",
-      "What's something you want to learn this year?",
-    ],
-    travel: [
-      "What's the best place you've ever visited?",
-      "If you could travel anywhere tomorrow, where would you go?",
-      "Do you prefer beaches, mountains, or big cities?",
-      "Tell me about a funny or strange travel experience.",
-      "What should a tourist do first when visiting your country?",
-      "Do you like planning trips or being spontaneous?",
-      "What's one thing you always pack?",
-      "Which country's food would you travel for?",
-    ],
-    work: [
-      "Tell me about yourself in one minute.",
-      "What do you study or do for work?",
-      "What's your dream job, and why?",
-      "What's your biggest strength? Give an example.",
-      "Describe a challenge you faced and how you solved it.",
-      "Where do you see yourself in five years?",
-      "Do you prefer working alone or in a team?",
-      "What would make you leave a job?",
-    ],
-    movies: [
-      "What's a movie or series you could watch again and again?",
-      "What are you watching these days?",
-      "Describe a movie without saying its name. Can I guess it?",
-      "Do you watch with English subtitles, Arabic subtitles, or none?",
-      "Who is your favorite character ever, and why?",
-      "What's a show everyone loves but you don't?",
-      "Cinema or home? Why?",
-      "If your life was a movie, what genre would it be?",
-    ],
-    food: [
-      "What's your favorite dish, and how is it made?",
-      "What's the best restaurant in your city?",
-      "Can you cook? What's your best dish?",
-      "What food from another country do you love?",
-      "Describe a traditional meal from your country.",
-      "Sweet or salty? Coffee or tea?",
-      "What's the strangest food you've ever tried?",
-      "What would your last meal be?",
-    ],
-    dreams: [
-      "What's one goal you want to reach this year?",
-      "If money wasn't a problem, what would you do every day?",
-      "Who inspires you, and why?",
-      "What's something you're proud of?",
-      "Why are you learning English?",
-      "What advice would you give your younger self?",
-      "What skill do you wish you had?",
-      "Describe your perfect life in ten years.",
-    ],
-  };
-  QUESTIONS.any = Object.values(QUESTIONS).flat();
 
   const WORDS = [
     ["Grateful", "ممتن"], ["Curious", "فضولي"], ["Achieve", "يحقق"], ["Confident", "واثق"],
@@ -158,24 +95,6 @@
     window.scrollTo(0, 0);
   }
 
-  // Same seed on both sides -> same question order
-  function seeded(seed) {
-    return () => {
-      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
-      let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  function shuffled(list, seed) {
-    const a = list.slice(), rnd = seeded(seed);
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
   // ---------- state ----------
   const socket = io({ transports: ["websocket", "polling"] });
   let config = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }], callLimitMinutes: 0 };
@@ -188,8 +107,6 @@
   let muted = false;
   let timerId = null;
   let startedAt = 0;
-  let questions = [];
-  let qIndex = 0;
 
   fetch("/config").then((r) => r.json()).then((c) => { config = c; }).catch(() => {});
 
@@ -202,8 +119,6 @@
     const el = v && form.querySelector(`input[name="${n}"][value="${v}"]`);
     if (el) el.checked = true;
   });
-  const savedTopic = store.get("topic");
-  if (savedTopic) $("topic").value = savedTopic;
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -211,12 +126,12 @@
     const name = $("name").value.trim();
     const gender = form.querySelector('input[name="gender"]:checked')?.value;
     const pref = form.querySelector('input[name="pref"]:checked')?.value || "any";
-    const level = form.querySelector('input[name="level"]:checked')?.value || "any";
-    const topic = $("topic").value;
+    const level = form.querySelector('input[name="level"]:checked')?.value;
     const adult = $("adult").checked;
 
     if (!name) return (err.textContent = t("errName"));
     if (!gender) return (err.textContent = t("errGender"));
+    if (!level) return (err.textContent = t("errLevel"));
     if (!adult) return (err.textContent = t("errAdult"));
     err.textContent = "";
 
@@ -224,8 +139,8 @@
     if (mic !== true) return (err.textContent = t("errMic") + (mic ? ` (${mic})` : ""));
 
     store.set("name", name); store.set("gender", gender); store.set("pref", pref);
-    store.set("level", level); store.set("topic", topic);
-    joinInfo = { name, gender, pref, level, topic, adult: true };
+    store.set("level", level);
+    joinInfo = { name, gender, pref, level, adult: true };
     findPartner();
   });
 
@@ -263,7 +178,8 @@
   });
 
   // ---------- call ----------
-  socket.on("matched", async ({ partnerName, initiator, topic, seed }) => {
+  socket.on("matched", async ({ partnerName: pName, initiator }) => {
+    partnerName = pName;
     inCall = true;
     connected = false;
     $("partner-name").textContent = partnerName;
@@ -271,9 +187,7 @@
     $("call-status").textContent = t("connecting");
     $("call-status").classList.remove("live");
     $("timer").textContent = "00:00";
-    questions = shuffled(QUESTIONS[topic] || QUESTIONS.any, seed);
-    qIndex = 0;
-    $("question").textContent = questions[0];
+    resetPhrases();
     show("call");
     if (navigator.vibrate) navigator.vibrate(80);
 
@@ -373,15 +287,74 @@
 
   $("mute-btn").addEventListener("click", () => setMuted(!muted));
 
-  $("new-q").addEventListener("click", () => {
-    qIndex = (qIndex + 1) % questions.length;
-    $("question").textContent = questions[qIndex];
-    socket.emit("question", qIndex);
+  // ---------- ready phrases ----------
+  const PHRASES = [
+    { en: "Can you repeat that, please?", ar: "ممكن تعيد" },
+    { en: "Please speak slowly.", ar: "تكلم ببطء لو سمحت" },
+    { en: "I didn't understand you.", ar: "ما فهمت عليك" },
+    { en: "I'm a beginner.", ar: "أنا مبتدئ" },
+    { en: "Can you ask me a question?", ar: "اسألني سؤال" },
+  ];
+  let partnerName = "";
+  let lastPhraseAt = 0;
+
+  (function buildPhrases() {
+    const panel = $("phrases-panel");
+    PHRASES.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "phrase-item";
+      const en = document.createElement("span"); en.className = "en"; en.textContent = p.en;
+      const ar = document.createElement("span"); ar.className = "ar"; ar.textContent = p.ar;
+      b.append(en, ar);
+      b.addEventListener("click", () => sendPhrase(i));
+      panel.appendChild(b);
+    });
+  })();
+
+  function togglePhrases(open) {
+    const btn = $("phrases-btn");
+    const isOpen = open ?? btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(isOpen));
+    $("phrases-panel").classList.toggle("hidden", !isOpen);
+  }
+  $("phrases-btn").addEventListener("click", () => togglePhrases());
+
+  function addBubble(i, mine, from) {
+    const p = PHRASES[i];
+    if (!p) return;
+    const feed = $("phrase-feed");
+    const wrap = document.createElement("div");
+    wrap.className = "bubble " + (mine ? "mine" : "theirs");
+    if (!mine) {
+      const who = document.createElement("div"); who.className = "who"; who.dir = "auto"; who.textContent = from;
+      wrap.appendChild(who);
+    }
+    const text = document.createElement("div"); text.className = "text"; text.textContent = p.en;
+    const sub = document.createElement("div"); sub.className = "sub-line";
+    sub.textContent = mine ? t("sentLabel") + " ✓" : p.ar;
+    wrap.append(text, sub);
+    feed.appendChild(wrap);
+    while (feed.children.length > 3) feed.removeChild(feed.firstChild);
+  }
+
+  function sendPhrase(i) {
+    if (!inCall) return;
+    const now = Date.now();
+    if (now - lastPhraseAt < 1500) return; // avoid spamming
+    lastPhraseAt = now;
+    socket.emit("phrase", i);
+    addBubble(i, true);
+    togglePhrases(false);
+  }
+  socket.on("phrase", (i) => {
+    if (inCall && Number.isInteger(i)) addBubble(i, false, partnerName);
   });
-  socket.on("question", (i) => {
-    qIndex = i % questions.length;
-    $("question").textContent = questions[qIndex];
-  });
+
+  function resetPhrases() {
+    $("phrase-feed").textContent = "";
+    togglePhrases(false);
+  }
 
   function nextPartner() {
     closePeer();
