@@ -1,0 +1,200 @@
+// Sawalif - random voice calls to practice English
+// Matching + WebRTC signaling over Socket.io. Audio flows peer-to-peer.
+
+const express = require("express");
+const http = require("http");
+const path = require("path");
+const { Server } = require("socket.io");
+
+const PORT = process.env.PORT || 3000;
+// Optional per-call limit in minutes (0 = no limit)
+const CALL_LIMIT_MINUTES = Number(process.env.CALL_LIMIT_MINUTES || 0);
+// Reports needed before a temporary ban, and ban length
+const REPORTS_TO_BAN = Number(process.env.REPORTS_TO_BAN || 3);
+const BAN_HOURS = Number(process.env.BAN_HOURS || 24);
+
+const app = express();
+app.set("trust proxy", true);
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: false } });
+
+app.use(express.static(path.join(__dirname, "public")));
+
+// ICE servers for WebRTC. Add a TURN server through env vars for users on strict networks.
+app.get("/config", (req, res) => {
+  const iceServers = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  if (process.env.TURN_URL) {
+    iceServers.push({
+      urls: process.env.TURN_URL.split(","),
+      username: process.env.TURN_USER || "",
+      credential: process.env.TURN_PASS || "",
+    });
+  }
+  res.json({ iceServers, callLimitMinutes: CALL_LIMIT_MINUTES });
+});
+
+app.get("/health", (req, res) => res.send("ok"));
+
+// ---------- state (in memory) ----------
+const waiting = []; // sockets waiting for a partner
+const partners = new Map(); // socket.id -> partner socket.id
+const reports = new Map(); // clientKey -> { count, reporters:Set }
+const bans = new Map(); // clientKey -> ban expiry timestamp
+const lastPartner = new Map(); // socket.id -> last partner clientKey (to avoid instant rematch)
+
+const LEVELS = ["any", "beginner", "intermediate", "advanced"];
+const GENDERS = ["m", "f"];
+
+function clientKey(socket) {
+  const fwd = socket.handshake.headers["x-forwarded-for"];
+  return (fwd ? fwd.split(",")[0] : socket.handshake.address || "").trim();
+}
+
+function isBanned(key) {
+  const until = bans.get(key);
+  if (!until) return false;
+  if (Date.now() > until) {
+    bans.delete(key);
+    reports.delete(key);
+    return false;
+  }
+  return true;
+}
+
+function cleanName(name) {
+  return String(name || "")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, 20);
+}
+
+function compatible(a, b) {
+  if (a.id === b.id) return false;
+  // Don't instantly rematch the person you just left
+  if (lastPartner.get(a.id) === b.id || lastPartner.get(b.id) === a.id) return false;
+  if (a.data.pref === "same" && b.data.gender !== a.data.gender) return false;
+  if (b.data.pref === "same" && a.data.gender !== b.data.gender) return false;
+  if (a.data.level !== "any" && b.data.level !== "any" && a.data.level !== b.data.level) return false;
+  return true;
+}
+
+function removeFromQueue(socket) {
+  const i = waiting.indexOf(socket);
+  if (i !== -1) waiting.splice(i, 1);
+}
+
+function broadcastOnline() {
+  io.emit("online", io.engine.clientsCount);
+}
+
+function tryMatch(socket) {
+  for (let i = 0; i < waiting.length; i++) {
+    const other = waiting[i];
+    if (other.connected && compatible(socket, other)) {
+      waiting.splice(i, 1);
+      partners.set(socket.id, other.id);
+      partners.set(other.id, socket.id);
+      const topic = socket.data.topic !== "any" ? socket.data.topic : other.data.topic;
+      const seed = Math.floor(Math.random() * 1000);
+      // "other" has waited longer, so it starts the WebRTC offer
+      other.emit("matched", { partnerName: socket.data.name, initiator: true, topic, seed });
+      socket.emit("matched", { partnerName: other.data.name, initiator: false, topic, seed });
+      return true;
+    }
+  }
+  waiting.push(socket);
+  socket.emit("waiting");
+  return false;
+}
+
+function endPair(socket, reason) {
+  const pid = partners.get(socket.id);
+  if (!pid) return;
+  partners.delete(socket.id);
+  partners.delete(pid);
+  // Remember who they last talked to, so a report right after the call still counts
+  socket.data.lastPartnerId = pid;
+  const partner = io.sockets.sockets.get(pid);
+  if (partner) {
+    partner.data.lastPartnerId = socket.id;
+    lastPartner.set(socket.id, partner.id);
+    lastPartner.set(partner.id, socket.id);
+    partner.emit("partner-left", { reason });
+  }
+}
+
+// ---------- sockets ----------
+io.on("connection", (socket) => {
+  socket.data.key = clientKey(socket);
+  broadcastOnline();
+
+  socket.on("join", (info = {}) => {
+    if (isBanned(socket.data.key)) {
+      socket.emit("banned", { hours: BAN_HOURS });
+      return;
+    }
+    const name = cleanName(info.name);
+    if (!name || !GENDERS.includes(info.gender) || info.adult !== true) {
+      socket.emit("error-msg", "invalid");
+      return;
+    }
+    socket.data.name = name;
+    socket.data.gender = info.gender;
+    socket.data.pref = info.pref === "same" ? "same" : "any";
+    socket.data.level = LEVELS.includes(info.level) ? info.level : "any";
+    socket.data.topic = String(info.topic || "any").slice(0, 20);
+
+    endPair(socket, "next");
+    removeFromQueue(socket);
+    tryMatch(socket);
+  });
+
+  // WebRTC signaling relay (only to the current partner)
+  socket.on("signal", (data) => {
+    const pid = partners.get(socket.id);
+    if (pid) io.to(pid).emit("signal", data);
+  });
+
+  // Keep both sides on the same question card
+  socket.on("question", (index) => {
+    const pid = partners.get(socket.id);
+    if (pid && Number.isInteger(index)) io.to(pid).emit("question", index);
+  });
+
+  socket.on("leave", () => {
+    endPair(socket, "left");
+    removeFromQueue(socket);
+  });
+
+  socket.on("report", () => {
+    const pid = partners.get(socket.id) || socket.data.lastPartnerId;
+    const target = pid && io.sockets.sockets.get(pid);
+    if (!target) return;
+    const key = target.data.key;
+    const entry = reports.get(key) || { count: 0, reporters: new Set() };
+    if (!entry.reporters.has(socket.data.key)) {
+      entry.reporters.add(socket.data.key);
+      entry.count += 1;
+      reports.set(key, entry);
+      console.log(`[report] ${key} now has ${entry.count} report(s)`);
+    }
+    endPair(socket, "left");
+    if (entry.count >= REPORTS_TO_BAN) {
+      bans.set(key, Date.now() + BAN_HOURS * 3600 * 1000);
+      removeFromQueue(target);
+      target.emit("banned", { hours: BAN_HOURS });
+      console.log(`[ban] ${key} banned for ${BAN_HOURS}h`);
+    }
+  });
+
+  socket.on("disconnect", () => {
+    endPair(socket, "left");
+    removeFromQueue(socket);
+    lastPartner.delete(socket.id);
+    broadcastOnline();
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`Sawalif running on http://localhost:${PORT}`);
+});
