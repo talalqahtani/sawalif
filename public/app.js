@@ -6,7 +6,7 @@
     ar: {
       brand: "جلسة إنجليزي", online: "الموجودين حالياً:",
       heroTitle: "ودك تمارس الإنجليزي بس ما عندك أحد؟",
-      heroSub: "هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك", heroTags: "بدون كاميرا · بدون تسجيل · بدون إحراج",
+      heroSub: "هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك", heroTags: "صوت فقط · بدون كاميرا · بدون تسجيل · بدون إحراج",
       name: "اسمك", namePh: "اسمك الأول", iam: "أنا", man: "رجل", woman: "امرأة",
       talkWith: "أبي أسولف مع", anyone: "الكل", sameOnly: "نفس الجنس فقط",
       level: "مستواك", lvlBeg: "مبتدئ", lvlInt: "متوسط", lvlAdv: "متقدم",
@@ -33,7 +33,7 @@
     en: {
       brand: "Jalsa English", online: "Online now:",
       heroTitle: "Want to practice English but have no one to talk to?",
-      heroSub: "Here you can talk in English with people learning just like you", heroTags: "No camera · No sign-up · No embarrassment",
+      heroSub: "Here you can talk in English with people learning just like you", heroTags: "Voice only · No camera · No sign-up · No embarrassment",
       name: "Your name", namePh: "First name", iam: "I am", man: "A man", woman: "A woman",
       talkWith: "I want to talk with", anyone: "Everyone", sameOnly: "Same gender only",
       level: "Your level", lvlBeg: "Beginner", lvlInt: "Intermediate", lvlAdv: "Advanced",
@@ -425,4 +425,9 @@
   });
 
   applyLang();
+
+  // Lets phones install the site as an app (no offline caching)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  }
 })();
