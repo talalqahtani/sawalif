@@ -5,6 +5,15 @@ const express = require("express");
 const http = require("http");
 const path = require("path");
 const { Server } = require("socket.io");
+const crypto = require("crypto");
+// Stats are optional: if stats.js is missing, everything still works without them
+let stats;
+try {
+  stats = require("./stats");
+} catch {
+  const noop = () => {};
+  stats = { init: noop, visit: noop, online: noop, join: noop, callStart: noop, callEnd: noop, skip: noop, report: noop, ban: noop, phrase: noop, summary: () => ({}), renderPage: () => "" };
+}
 
 const PORT = process.env.PORT || 3000;
 // Optional per-call limit in minutes (0 = no limit)
@@ -34,6 +43,25 @@ app.get("/config", (req, res) => {
 });
 
 app.get("/health", (req, res) => res.send("ok"));
+
+// ---------- private stats page: /stats?key=YOUR_STATS_KEY ----------
+// Set STATS_KEY in Render > Environment. Without it the page stays off.
+function statsAllowed(req) {
+  const secret = process.env.STATS_KEY;
+  if (!secret) return false;
+  const given = String(req.query.key || "");
+  const a = crypto.createHash("sha256").update(given).digest();
+  const b = crypto.createHash("sha256").update(secret).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+app.get("/stats", (req, res) => {
+  if (!statsAllowed(req)) return res.status(404).send("Not found");
+  res.set("Cache-Control", "no-store").send(stats.renderPage(io.engine.clientsCount));
+});
+app.get("/stats.json", (req, res) => {
+  if (!statsAllowed(req)) return res.status(404).json({ error: "not found" });
+  res.set("Cache-Control", "no-store").json(stats.summary(io.engine.clientsCount));
+});
 
 // ---------- state (in memory) ----------
 const waiting = []; // sockets waiting for a partner
@@ -85,6 +113,7 @@ function removeFromQueue(socket) {
 
 function broadcastOnline() {
   io.emit("online", io.engine.clientsCount);
+  stats.online(io.engine.clientsCount);
 }
 
 function tryMatch(socket) {
@@ -94,6 +123,10 @@ function tryMatch(socket) {
       waiting.splice(i, 1);
       partners.set(socket.id, other.id);
       partners.set(other.id, socket.id);
+      const startedAt = Date.now();
+      socket.data.callStart = startedAt;
+      other.data.callStart = startedAt;
+      stats.callStart();
       const topic = socket.data.topic !== "any" ? socket.data.topic : other.data.topic;
       const seed = Math.floor(Math.random() * 1000);
       // "other" has waited longer, so it starts the WebRTC offer
@@ -112,11 +145,14 @@ function endPair(socket, reason) {
   if (!pid) return;
   partners.delete(socket.id);
   partners.delete(pid);
+  if (socket.data.callStart) stats.callEnd((Date.now() - socket.data.callStart) / 1000);
+  socket.data.callStart = null;
   // Remember who they last talked to, so a report right after the call still counts
   socket.data.lastPartnerId = pid;
   const partner = io.sockets.sockets.get(pid);
   if (partner) {
     partner.data.lastPartnerId = socket.id;
+    partner.data.callStart = null;
     lastPartner.set(socket.id, partner.id);
     lastPartner.set(partner.id, socket.id);
     partner.emit("partner-left", { reason });
@@ -126,6 +162,7 @@ function endPair(socket, reason) {
 // ---------- sockets ----------
 io.on("connection", (socket) => {
   socket.data.key = clientKey(socket);
+  stats.visit(socket.data.key);
   broadcastOnline();
 
   socket.on("join", (info = {}) => {
@@ -143,6 +180,8 @@ io.on("connection", (socket) => {
     socket.data.pref = info.pref === "same" ? "same" : "any";
     socket.data.level = LEVELS.includes(info.level) ? info.level : "any";
     socket.data.topic = String(info.topic || "any").slice(0, 20);
+    stats.join();
+    if (partners.has(socket.id)) stats.skip(); // pressed "Next" during a call
 
     endPair(socket, "next");
     removeFromQueue(socket);
@@ -164,7 +203,10 @@ io.on("connection", (socket) => {
   // Ready phrases: relay the phrase number to the partner (0-4 only)
   socket.on("phrase", (index) => {
     const pid = partners.get(socket.id);
-    if (pid && Number.isInteger(index) && index >= 0 && index < 5) io.to(pid).emit("phrase", index);
+    if (pid && Number.isInteger(index) && index >= 0 && index < 5) {
+      io.to(pid).emit("phrase", index);
+      stats.phrase(index);
+    }
   });
 
   socket.on("leave", () => {
@@ -181,12 +223,14 @@ io.on("connection", (socket) => {
     if (!entry.reporters.has(socket.data.key)) {
       entry.reporters.add(socket.data.key);
       entry.count += 1;
+      stats.report();
       reports.set(key, entry);
       console.log(`[report] ${key} now has ${entry.count} report(s)`);
     }
     endPair(socket, "left");
     if (entry.count >= REPORTS_TO_BAN) {
       bans.set(key, Date.now() + BAN_HOURS * 3600 * 1000);
+      stats.ban();
       removeFromQueue(target);
       target.emit("banned", { hours: BAN_HOURS });
       console.log(`[ban] ${key} banned for ${BAN_HOURS}h`);
@@ -200,6 +244,8 @@ io.on("connection", (socket) => {
     broadcastOnline();
   });
 });
+
+stats.init();
 
 server.listen(PORT, () => {
   console.log(`Jalsa English running on http://localhost:${PORT}`);
