@@ -407,7 +407,11 @@
   $("home-btn").addEventListener("click", () => show("home"));
 
   // ---------- server events ----------
-  socket.on("online", (n) => { $("online-count").textContent = n; });
+  const ONLINE_MIN = 10;
+  socket.on("online", (n) => {
+    $("online-count").textContent = n;
+    $("online-wrap").style.visibility = n >= ONLINE_MIN ? "visible" : "hidden";
+  });
   socket.on("banned", ({ hours }) => {
     closePeer();
     inCall = false;
