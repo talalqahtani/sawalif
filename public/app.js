@@ -5,16 +5,19 @@
   const T = {
     ar: {
       brand: "جلسة إنجليزي", online: "الموجودين حالياً:",
+      heroL1: "جلسة إنجليزي", heroL2: "صوتية لشخصين",
+      pVoice: "صوت فقط", pCam: "بدون كاميرا", pReg: "بدون تسجيل", pEmb: "بدون إحراج",
+      you: "أنت", partner: "شريكك",
       heroTitle: "ودك تمارس الإنجليزي بس ما عندك أحد؟",
       heroSub: "هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك", heroTags: "صوت فقط · بدون كاميرا · بدون تسجيل · بدون إحراج",
       name: "اسمك", namePh: "اسمك الأول", iam: "أنا", man: "رجل", woman: "امرأة",
-      talkWith: "أبي أسولف مع", anyone: "الكل", sameOnly: "نفس الجنس فقط",
+      talkWith: "أبي أسولف مع", anyone: "أسولف مع الكل", sameOnly: "نفس الجنس فقط",
       level: "مستواك", lvlBeg: "مبتدئ", lvlInt: "متوسط", lvlAdv: "متقدم",
       topic: "وش تبون تسولفون عنه؟", tAny: "أي شي", tDaily: "الحياة اليومية", tTravel: "السفر",
       tWork: "الشغل والمقابلات", tMovies: "أفلام ومسلسلات", tFood: "الأكل", tDreams: "أحلام وطموحات",
-      adult: "عمري 18 سنة أو أكثر وألتزم بالاحترام وآداب المحادثة.", start: "دوّر لي أحد",
+      adult: "عمري 18 سنة أو أكثر وألتزم بالاحترام وآداب المحادثة.", start: "خذ مقعدك",
       privacy: "صوت بس، وما يبان إلا اسمك الأول، يعني لا تشيل هم الإحراج.",
-      searching: "ندوّر لك على أحد...", waitHint: "لو طوّل الانتظار، جرّب تختار \"الكل\".",
+      searching: "ندوّر لك على أحد...", waitHint: "لو طوّل الانتظار، جرّب تختار \"أسولف مع الكل\".",
       wordOfDay: "كلمة اليوم", cancel: "إلغاء",
       connecting: "جاري الاتصال...", live: "متصل", phrasesBtn: "ما أعرف وش أقول", sentLabel: "أرسلتها",
       mute: "كتم", unmute: "تشغيل", next: "التالي", end: "إنهاء", report: "إبلاغ عن هذا الشخص",
@@ -26,22 +29,25 @@
       bannedTitle: "تم إيقافك مؤقتًا", bannedSub: (h) => `وصلتنا بلاغات عن حسابك. تقدر ترجع بعد ${h} ساعة.`,
       timeUp: "خلص وقت المكالمة.",
       errName: "اكتب اسمك.", errGender: "اختر رجل أو امرأة.", errAdult: "لازم تضغط على مربع العمر والالتزام عشان تكمل.", errLevel: "اختر مستواك.",
-      errMic: "ما قدرنا نشغّل المايك. حدّث الصفحة واضغط دوّر لي أحد واختر السماح. لو ما زبط: الإعدادات ← التطبيقات ← Safari ← الميكروفون ← اسأل أو سماح.",
+      errMic: "ما قدرنا نشغّل المايك. حدّث الصفحة واضغط خذ مقعدك واختر السماح. لو ما زبط: الإعدادات ← التطبيقات ← Safari ← الميكروفون ← اسأل أو سماح.",
       errConn: "انقطع الاتصال بالسيرفر. جاري المحاولة...",
-      langBtn: "English", title: "جلسة إنجليزي | ودك تمارس الإنجليزي بس ما عندك أحد؟",
+      langBtn: "English", title: "جلسة إنجليزي | جلسة إنجليزي صوتية لشخصين",
     },
     en: {
       brand: "Jalsa English", online: "Online now:",
+      heroL1: "English voice sessions", heroL2: "for two people",
+      pVoice: "Voice only", pCam: "No camera", pReg: "No sign-up", pEmb: "No embarrassment",
+      you: "You", partner: "Your partner",
       heroTitle: "Want to practice English but have no one to talk to?",
       heroSub: "Here you can talk in English with people learning just like you", heroTags: "Voice only · No camera · No sign-up · No embarrassment",
       name: "Your name", namePh: "First name", iam: "I am", man: "A man", woman: "A woman",
-      talkWith: "I want to talk with", anyone: "Everyone", sameOnly: "Same gender only",
+      talkWith: "I want to talk with", anyone: "Talk with everyone", sameOnly: "Same gender only",
       level: "Your level", lvlBeg: "Beginner", lvlInt: "Intermediate", lvlAdv: "Advanced",
       topic: "What do you want to talk about?", tAny: "Anything", tDaily: "Daily life", tTravel: "Travel",
       tWork: "Work & interviews", tMovies: "Movies & shows", tFood: "Food", tDreams: "Dreams & goals",
-      adult: "I'm 18 or older and I'll stay respectful and polite.", start: "Find me someone",
+      adult: "I'm 18 or older and I'll stay respectful and polite.", start: "Take your seat",
       privacy: "Voice only, and only your first name shows, so don't worry about feeling embarrassed.",
-      searching: "Finding someone for you...", waitHint: "Taking long? Try choosing \"Everyone\".",
+      searching: "Finding someone for you...", waitHint: "Taking long? Try choosing \"Talk with everyone\".",
       wordOfDay: "Word of the day", cancel: "Cancel",
       connecting: "Connecting...", live: "Connected", phrasesBtn: "I don't know what to say", sentLabel: "Sent",
       mute: "Mute", unmute: "Unmute", next: "Next", end: "End", report: "Report this person",
@@ -53,7 +59,7 @@
       bannedTitle: "You're temporarily blocked", bannedSub: (h) => `We received reports about you. You can come back in ${h} hours.`,
       timeUp: "Call time is up.",
       errName: "Enter your name.", errGender: "Choose man or woman.", errAdult: "Please tick the age and respect box to continue.", errLevel: "Choose your level.",
-      errMic: "We couldn't turn on your microphone. Reload, tap Find me someone and choose Allow. On iPhone: Settings > Apps > Safari > Microphone > Ask or Allow.",
+      errMic: "We couldn't turn on your microphone. Reload, tap Take your seat and choose Allow. On iPhone: Settings > Apps > Safari > Microphone > Ask or Allow.",
       errConn: "Lost connection to the server. Retrying...",
       langBtn: "العربية", title: "Jalsa English | Practice English with real people",
     },
@@ -113,8 +119,7 @@
   // ---------- form ----------
   const form = $("join-form");
   // Restore saved choices
-  $("name").value = store.get("name") || "";
-  ["gender", "pref"].forEach((n) => {
+  ["gender", "pref", "level"].forEach((n) => {
     const v = store.get(n);
     const el = v && form.querySelector(`input[name="${n}"][value="${v}"]`);
     if (el) el.checked = true;
@@ -123,12 +128,11 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = $("form-error");
-    const name = $("name").value.trim();
     const gender = form.querySelector('input[name="gender"]:checked')?.value;
     const pref = form.querySelector('input[name="pref"]:checked')?.value || "any";
+    const level = form.querySelector('input[name="level"]:checked')?.value || "beginner";
     const adult = $("adult").checked;
 
-    if (!name) return (err.textContent = t("errName"));
     if (!gender) return (err.textContent = t("errGender"));
     if (!adult) return (err.textContent = t("errAdult"));
     err.textContent = "";
@@ -136,8 +140,8 @@
     const mic = await ensureMic();
     if (mic !== true) return (err.textContent = t("errMic") + (mic ? ` (${mic})` : ""));
 
-    store.set("name", name); store.set("gender", gender); store.set("pref", pref);
-    joinInfo = { name, gender, pref, level: "any", adult: true };
+    store.set("gender", gender); store.set("pref", pref); store.set("level", level);
+    joinInfo = { gender, pref, level, adult: true };
     findPartner();
   });
 
@@ -176,11 +180,10 @@
 
   // ---------- call ----------
   socket.on("matched", async ({ partnerName: pName, initiator }) => {
-    partnerName = pName;
+    partnerName = pName || "";
     inCall = true;
     connected = false;
-    $("partner-name").textContent = partnerName;
-    $("partner-initial").textContent = (partnerName[0] || "?").toUpperCase();
+    $("partner-name").textContent = partnerName || t("partner");
     $("call-status").textContent = t("connecting");
     $("call-status").classList.remove("live");
     $("timer").textContent = "00:00";
@@ -345,7 +348,7 @@
     togglePhrases(false);
   }
   socket.on("phrase", (i) => {
-    if (inCall && Number.isInteger(i)) addBubble(i, false, partnerName);
+    if (inCall && Number.isInteger(i)) addBubble(i, false, partnerName || t("partner"));
   });
 
   function resetPhrases() {

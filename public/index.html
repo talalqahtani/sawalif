@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>جلسة إنجليزي | ودك تمارس الإنجليزي بس ما عندك أحد؟</title>
-  <meta name="description" content="نوصلك بشخص بنفس مستواك ونعطيكم أسئلة تفتح السالفة. مكالمة صوتية مجانية لممارسة الإنجليزي." />
-  <meta name="theme-color" content="#ffffff" />
+  <title>جلسة إنجليزي | جلسة إنجليزي صوتية لشخصين</title>
+  <meta name="description" content="جلسة إنجليزي صوتية لشخصين: صوت فقط، بدون كاميرا، بدون تسجيل، بدون إحراج. مكالمة مجانية لممارسة الإنجليزي." />
+  <meta name="theme-color" content="#FAF3ED" />
   <link rel="icon" href="/icon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -33,33 +33,30 @@
   <main>
     <!-- Home -->
     <section id="screen-home" class="screen active">
-      <h1 data-i18n="heroTitle">ودك تمارس الإنجليزي بس ما عندك أحد؟</h1>
-      <p class="sub hero-sub" data-i18n="heroSub">هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك</p>
-      <p class="hero-tags" data-i18n="heroTags">صوت فقط · بدون كاميرا · بدون تسجيل · بدون إحراج</p>
+      <h1 class="hero-title"><span data-i18n="heroL1">جلسة إنجليزي</span><br /><span data-i18n="heroL2">صوتية لشخصين</span></h1>
+      <div class="pills">
+        <span data-i18n="pVoice">صوت فقط</span><span data-i18n="pCam">بدون كاميرا</span><span data-i18n="pReg">بدون تسجيل</span><span data-i18n="pEmb">بدون إحراج</span>
+      </div>
+
+      <div class="scene" id="scene-home" aria-hidden="true">
+        <img src="/seats.jpg" alt="" width="1152" height="768" />
+        <div class="seat seat-you" data-i18n="you">أنت</div>
+        <div class="seat seat-q"><b>?</b><span class="seat-mic"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="#fff" stroke-width="2.6" fill="none"/></svg></span></div>
+      </div>
 
       <form id="join-form" novalidate>
-        <label class="field">
-          <span data-i18n="name">اسمك</span>
-          <input id="name" maxlength="20" autocomplete="given-name" data-i18n-ph="namePh" placeholder="اسمك الأول" />
-        </label>
-
-        <fieldset class="field">
-          <legend data-i18n="iam">أنا</legend>
-          <div class="seg">
-            <label><input type="radio" name="gender" value="m" /><span data-i18n="man">رجل</span></label>
-            <label><input type="radio" name="gender" value="f" /><span data-i18n="woman">امرأة</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend data-i18n="talkWith">أبي أسولف مع</legend>
-          <div class="seg">
-            <label><input type="radio" name="pref" value="any" checked /><span data-i18n="anyone">الكل</span></label>
-            <label><input type="radio" name="pref" value="same" /><span data-i18n="sameOnly">نفس الجنس فقط</span></label>
-          </div>
-        </fieldset>
-
-
+        <div class="seg">
+          <label><input type="radio" name="gender" value="m" /><span data-i18n="man">رجل</span></label>
+          <label><input type="radio" name="gender" value="f" /><span data-i18n="woman">امرأة</span></label>
+        </div>
+        <div class="seg">
+          <label><input type="radio" name="pref" value="any" checked /><span data-i18n="anyone">أسولف مع الكل</span></label>
+          <label><input type="radio" name="pref" value="same" /><span data-i18n="sameOnly">نفس الجنس فقط</span></label>
+        </div>
+        <div class="seg">
+          <label><input type="radio" name="level" value="beginner" checked /><span data-i18n="lvlBeg">مبتدئ</span></label>
+          <label><input type="radio" name="level" value="intermediate" /><span data-i18n="lvlInt">متوسط</span></label>
+        </div>
 
         <label class="check">
           <input type="checkbox" id="adult" />
@@ -67,15 +64,18 @@
         </label>
 
         <p id="form-error" class="error" role="alert"></p>
-        <button class="primary" type="submit" data-i18n="start">دوّر لي أحد</button>
-
+        <button class="primary cta" type="submit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-i18n="start">خذ مقعدك</span></button>
       </form>
     </section>
 
     <!-- Waiting -->
     <section id="screen-wait" class="screen">
-      <div class="center">
-        <div class="pulse"><span></span></div>
+      <div class="scene" id="scene-wait" aria-hidden="true">
+        <img src="/seats.jpg" alt="" width="1152" height="768" />
+        <div class="seat seat-you" data-i18n="you">أنت</div>
+        <div class="seat seat-q searching"><b>?</b><span class="seat-mic"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="#fff" stroke-width="2.6" fill="none"/></svg></span></div>
+      </div>
+      <div class="center wait-box">
         <h2 data-i18n="searching">ندوّر لك على أحد...</h2>
         <p class="sub" id="wait-hint" data-i18n="waitHint">لو طوّل الانتظار، جرّب تختار "الكل".</p>
         <div class="tip">
@@ -90,7 +90,7 @@
     <!-- Call -->
     <section id="screen-call" class="screen">
       <div class="call-head">
-        <div class="avatar" id="partner-initial">?</div>
+        <div class="avatar" id="partner-initial"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.4 4.2-7 8.5-7s7.7 2.6 8.5 7z"/></svg></div>
         <div class="partner-name" id="partner-name"></div>
         <div class="status" id="call-status" data-i18n="connecting">جاري الاتصال...</div>
         <div class="timer" id="timer">00:00</div>
