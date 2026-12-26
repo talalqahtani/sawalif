@@ -71,6 +71,7 @@ const bans = new Map(); // clientKey -> ban expiry timestamp
 const lastPartner = new Map(); // socket.id -> last partner clientKey (to avoid instant rematch)
 
 const LEVELS = ["any", "beginner", "intermediate", "advanced"];
+const LEVEL_RELAX_MS = Number(process.env.LEVEL_RELAX_SECONDS || 10) * 1000;
 const GENDERS = ["m", "f"];
 
 function clientKey(socket) {
@@ -102,7 +103,12 @@ function compatible(a, b) {
   if (lastPartner.get(a.id) === b.id || lastPartner.get(b.id) === a.id) return false;
   if (a.data.pref === "same" && b.data.gender !== a.data.gender) return false;
   if (b.data.pref === "same" && a.data.gender !== b.data.gender) return false;
-  if (a.data.level !== "any" && b.data.level !== "any" && a.data.level !== b.data.level) return false;
+  if (a.data.level !== "any" && b.data.level !== "any" && a.data.level !== b.data.level) {
+    // Prefer the same level, but don't make anyone wait forever
+    const now = Date.now();
+    const relaxed = (s) => s.data.waitSince && now - s.data.waitSince >= LEVEL_RELAX_MS;
+    if (!relaxed(a) && !relaxed(b)) return false;
+  }
   return true;
 }
 
@@ -116,29 +122,53 @@ function broadcastOnline() {
   stats.online(io.engine.clientsCount);
 }
 
+function pair(socket, other) {
+  partners.set(socket.id, other.id);
+  partners.set(other.id, socket.id);
+  socket.data.waitSince = null;
+  other.data.waitSince = null;
+  const startedAt = Date.now();
+  socket.data.callStart = startedAt;
+  other.data.callStart = startedAt;
+  stats.callStart();
+  const topic = socket.data.topic !== "any" ? socket.data.topic : other.data.topic;
+  const seed = Math.floor(Math.random() * 1000);
+  // "other" has waited longer, so it starts the WebRTC offer
+  other.emit("matched", { partnerName: socket.data.name, partnerLevel: socket.data.level, initiator: true, topic, seed });
+  socket.emit("matched", { partnerName: other.data.name, partnerLevel: other.data.level, initiator: false, topic, seed });
+}
+
 function tryMatch(socket) {
   for (let i = 0; i < waiting.length; i++) {
     const other = waiting[i];
     if (other.connected && compatible(socket, other)) {
       waiting.splice(i, 1);
-      partners.set(socket.id, other.id);
-      partners.set(other.id, socket.id);
-      const startedAt = Date.now();
-      socket.data.callStart = startedAt;
-      other.data.callStart = startedAt;
-      stats.callStart();
-      const topic = socket.data.topic !== "any" ? socket.data.topic : other.data.topic;
-      const seed = Math.floor(Math.random() * 1000);
-      // "other" has waited longer, so it starts the WebRTC offer
-      other.emit("matched", { partnerName: socket.data.name, initiator: true, topic, seed });
-      socket.emit("matched", { partnerName: other.data.name, initiator: false, topic, seed });
+      pair(socket, other);
       return true;
     }
   }
+  socket.data.waitSince = Date.now();
   waiting.push(socket);
   socket.emit("waiting");
   return false;
 }
+
+// Re-check the queue now and then, so people with different levels
+// get matched once they have waited long enough
+setInterval(() => {
+  for (let i = 0; i < waiting.length; i++) {
+    for (let j = i + 1; j < waiting.length; j++) {
+      const a = waiting[i], b = waiting[j];
+      if (a.connected && b.connected && compatible(a, b)) {
+        waiting.splice(j, 1);
+        waiting.splice(i, 1);
+        pair(b, a); // a waited longer, so it starts the offer
+        i--;
+        break;
+      }
+    }
+  }
+}, 2000).unref();
 
 function endPair(socket, reason) {
   const pid = partners.get(socket.id);
@@ -170,8 +200,8 @@ io.on("connection", (socket) => {
       socket.emit("banned", { hours: BAN_HOURS });
       return;
     }
-    const name = cleanName(info.name);
-    if (!name || !GENDERS.includes(info.gender) || info.adult !== true) {
+    const name = cleanName(info.name); // optional now
+    if (!GENDERS.includes(info.gender) || info.adult !== true) {
       socket.emit("error-msg", "invalid");
       return;
     }
