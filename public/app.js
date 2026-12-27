@@ -5,7 +5,7 @@
   const T = {
     ar: {
       brand: "جلسة إنجليزي", online: "الموجودين حالياً:",
-      heroL1: "جلسة إنجليزي", heroL2: "صوتية لشخصين",
+      heroLine: "محادثة إنجليزي صوتية",
       pVoice: "صوت فقط", pCam: "بدون كاميرا", pReg: "بدون تسجيل", pEmb: "بدون إحراج",
       you: "أنت", partner: "شريكك",
       heroTitle: "ودك تمارس الإنجليزي بس ما عندك أحد؟",
@@ -31,11 +31,11 @@
       errName: "اكتب اسمك.", errGender: "اختر رجل أو امرأة.", errAdult: "لازم تضغط على مربع العمر والالتزام عشان تكمل.", errLevel: "اختر مستواك.",
       errMic: "ما قدرنا نشغّل المايك. حدّث الصفحة واضغط خذ مقعدك واختر السماح. لو ما زبط: الإعدادات ← التطبيقات ← Safari ← الميكروفون ← اسأل أو سماح.",
       errConn: "انقطع الاتصال بالسيرفر. جاري المحاولة...",
-      langBtn: "English", title: "جلسة إنجليزي | جلسة إنجليزي صوتية لشخصين",
+      langBtn: "English", title: "جلسة إنجليزي | محادثة إنجليزي صوتية",
     },
     en: {
       brand: "Jalsa English", online: "Online now:",
-      heroL1: "English voice sessions", heroL2: "for two people",
+      heroLine: "English voice conversations",
       pVoice: "Voice only", pCam: "No camera", pReg: "No sign-up", pEmb: "No embarrassment",
       you: "You", partner: "Your partner",
       heroTitle: "Want to practice English but have no one to talk to?",
