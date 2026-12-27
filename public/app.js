@@ -8,6 +8,7 @@
       heroLine: "محادثـــــة إنجليـــــــزي صـــوتيـــة",
       pVoice: "صوت فقط", pCam: "بدون كاميرا", pReg: "بدون تسجيل", pEmb: "بدون إحراج",
       you: "أنت", partner: "شريكك",
+      fbLink: "💡 عندك اقتراح لجلسة إنجليزي؟", fbPh: "اكتب اقتراحك أو أي شي تبيه يكون في جلسة إنجليزي", fbNote: "بدون اسم · ما نشوف إلا اللي تكتبه", fbSend: "إرسال", fbThanks: "وصلنا اقتراحك، شكراً لك 🙏", fbShort: "اكتب اقتراحك أول.", fbLimit: "أرسلت اقتراحات كثير، جرّب بعد شوي.",
       heroTitle: "ودك تمارس الإنجليزي بس ما عندك أحد؟",
       heroSub: "هنا تقدر تسولف بالإنجليزي مع ناس يتعلمون مثلك", heroTags: "صوت فقط · بدون كاميرا · بدون تسجيل · بدون إحراج",
       name: "اسمك", namePh: "اسمك الأول", iam: "أنا", man: "رجل", woman: "امرأة",
@@ -38,6 +39,7 @@
       heroLine: "English voice conversations",
       pVoice: "Voice only", pCam: "No camera", pReg: "No sign-up", pEmb: "No embarrassment",
       you: "You", partner: "Your partner",
+      fbLink: "💡 Got a suggestion for Jalsa English?", fbPh: "Write your suggestion or anything you want to see in Jalsa English", fbNote: "No name · we only see what you write", fbSend: "Send", fbThanks: "Got it, thank you 🙏", fbShort: "Please write your suggestion first.", fbLimit: "Too many suggestions, try again later.",
       heroTitle: "Want to practice English but have no one to talk to?",
       heroSub: "Here you can talk in English with people learning just like you", heroTags: "Voice only · No camera · No sign-up · No embarrassment",
       name: "Your name", namePh: "First name", iam: "I am", man: "A man", woman: "A woman",
@@ -461,6 +463,33 @@
     findPartner();
   });
   $("home-btn").addEventListener("click", () => show("home"));
+
+  // ---------- suggestions ----------
+  $("fb-toggle").addEventListener("click", () => {
+    const box = $("fb-box");
+    const open = box.classList.contains("hidden");
+    box.classList.toggle("hidden", !open);
+    $("fb-thanks").classList.add("hidden");
+    $("fb-toggle").setAttribute("aria-expanded", String(open));
+    if (open) $("fb-text").focus();
+  });
+  $("fb-send").addEventListener("click", () => {
+    const text = $("fb-text").value.trim();
+    $("fb-err").textContent = "";
+    if (text.length < 3) return ($("fb-err").textContent = t("fbShort"));
+    $("fb-send").disabled = true;
+    socket.timeout(8000).emit("feedback", text, (err, res) => {
+      $("fb-send").disabled = false;
+      if (err || !res || !res.ok) {
+        $("fb-err").textContent = res && res.error === "limit" ? t("fbLimit") : t("errConn");
+        return;
+      }
+      $("fb-text").value = "";
+      $("fb-box").classList.add("hidden");
+      $("fb-toggle").setAttribute("aria-expanded", "false");
+      $("fb-thanks").classList.remove("hidden");
+    });
+  });
 
   // ---------- server events ----------
   const ONLINE_MIN = 10;
