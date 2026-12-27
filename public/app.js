@@ -117,7 +117,9 @@
   let timerId = null;
   let startedAt = 0;
 
-  fetch("/config").then((r) => r.json()).then((c) => { config = c; }).catch(() => {});
+  const loadConfig = () => fetch("/config", { cache: "no-store" }).then((r) => r.json()).then((c) => { config = c; }).catch(() => {});
+  loadConfig();
+  setInterval(loadConfig, 6 * 3600 * 1000); // TURN credentials expire, refresh them
 
   // ---------- form ----------
   const form = $("join-form");
@@ -203,8 +205,14 @@
     }
   });
 
+  let connectTimer = null;
   function createPeer() {
     closePeer();
+    clearTimeout(connectTimer);
+    connectTimer = setTimeout(() => {
+      // Voice never connected (network blocks it). Try someone else instead of waiting forever.
+      if (inCall && !connected) nextPartner();
+    }, 15000);
     pendingCandidates = [];
     pc = new RTCPeerConnection({ iceServers: config.iceServers });
     localStream.getTracks().forEach((tr) => pc.addTrack(tr, localStream));
@@ -264,6 +272,7 @@
     $("remote-audio").srcObject = null;
     connected = false;
     stopLevels();
+    clearTimeout(connectTimer);
   }
 
   // ---------- who is talking (rings on the chair) ----------
