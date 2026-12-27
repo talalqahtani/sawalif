@@ -45,6 +45,7 @@ function emptyDay() {
     hours: new Array(24).fill(0),
     peakOnline: 0,
     peakAt: null,
+    callLog: [],
   };
 }
 
@@ -103,11 +104,22 @@ function online(n) {
 }
 function join() { day().joins += 1; touch(); }
 function callStart() { day().calls += 1; touch(); }
-function callEnd(seconds) {
+function callEnd(seconds, info = {}) {
   if (!(seconds > 0)) return;
   const d = day();
   d.callSeconds += seconds;
   if (seconds >= 60) d.longCalls += 1;
+  if (!d.callLog) d.callLog = [];
+  const rec = { at: info.start || Date.now() - seconds * 1000, sec: Math.round(seconds), end: info.reason || "", lv: info.levels || [], up: 0, down: 0 };
+  d.callLog.push(rec);
+  if (d.callLog.length > 300) d.callLog.shift();
+  touch();
+  return rec;
+}
+function rate(rec, up) {
+  const d = day();
+  if (up) d.ratesUp = (d.ratesUp || 0) + 1; else d.ratesDown = (d.ratesDown || 0) + 1;
+  if (rec) { if (up) rec.up += 1; else rec.down += 1; }
   touch();
 }
 function skip() { day().skips += 1; touch(); }
@@ -190,6 +202,12 @@ function renderPage(onlineNow) {
       (d) => `<tr><td>${esc(d.date)}</td><td>${d.visitors}</td><td>${d.calls}</td><td>${fmtDur(d.calls ? d.callSeconds / d.calls : 0)}</td><td>${pct(d.longCalls, d.calls)}%</td><td>${d.skips}</td><td>${d.reports}</td><td>${d.peakOnline}</td></tr>`
     )
     .join("");
+  const todayLog = (day().callLog || []).slice().reverse();
+  const endLbl = { next: "ضغط التالي", left: "انتهت", report: "بلاغ" };
+  const lvLbl = { beginner: "مبتدئ", intermediate: "متوسط", any: "-" };
+  const logRows = todayLog
+    .map((c) => `<tr><td>${esc(timeFmt.format(new Date(c.at)))}</td><td><b>${fmtDur(c.sec)}</b></td><td>${"👍".repeat(c.up || 0)}${"👎".repeat(c.down || 0) || (c.up ? "" : "-")}</td><td>${esc(endLbl[c.end] || "-")}</td><td>${esc((c.lv || []).map((l) => lvLbl[l] || "-").join(" / ") || "-")}</td></tr>`)
+    .join("");
   const phraseRows = PHRASES.map((p, i) => `<tr><td dir="ltr" style="text-align:left">${esc(p)}</td><td>${w.phrases[i]}</td></tr>`).join("");
 
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -231,6 +249,13 @@ ${card("ضغطوا التالي (سكب)", t.skips)}
 ${card("بلاغات", t.reports, t.bans ? `${t.bans} إيقاف` : "")}
 </div>
 
+<h2>مكالمات اليوم (${todayLog.length})</h2>
+<div class="grid" style="margin-bottom:10px">
+${card("أطول مكالمة اليوم", fmtDur(todayLog.reduce((m, c) => Math.max(m, c.sec), 0)))}
+${card("انبسطوا 👍", day().ratesUp || 0, (day().ratesDown || 0) + " ما عجبتهم 👎")}
+</div>
+<div class="scroll"><table><tr><th>الوقت</th><th>المدة</th><th>التقييم</th><th>كيف انتهت</th><th>المستوى</th></tr>${logRows || '<tr><td colspan="5">ما صارت مكالمات اليوم للحين</td></tr>'}</table></div>
+
 <h2>آخر ٧ أيام</h2>
 <div class="grid">
 ${card("زوار", w.visitors)}
@@ -264,4 +289,4 @@ function init() {
   process.on("SIGINT", flush);
 }
 
-module.exports = { init, visit, online, join, callStart, callEnd, skip, report, ban, phrase, summary, renderPage, save };
+module.exports = { init, visit, online, join, callStart, callEnd, rate, skip, report, ban, phrase, summary, renderPage, save };

@@ -12,7 +12,7 @@ try {
   stats = require("./stats");
 } catch {
   const noop = () => {};
-  stats = { init: noop, visit: noop, online: noop, join: noop, callStart: noop, callEnd: noop, skip: noop, report: noop, ban: noop, phrase: noop, summary: () => ({}), renderPage: () => "" };
+  stats = { init: noop, visit: noop, online: noop, join: noop, callStart: noop, callEnd: noop, rate: noop, skip: noop, report: noop, ban: noop, phrase: noop, summary: () => ({}), renderPage: () => "" };
 }
 
 const PORT = process.env.PORT || 3000;
@@ -175,7 +175,16 @@ function endPair(socket, reason) {
   if (!pid) return;
   partners.delete(socket.id);
   partners.delete(pid);
-  if (socket.data.callStart) stats.callEnd((Date.now() - socket.data.callStart) / 1000);
+  const partnerSock = io.sockets.sockets.get(pid);
+  if (socket.data.callStart) {
+    const rec = stats.callEnd((Date.now() - socket.data.callStart) / 1000, {
+      start: socket.data.callStart,
+      reason,
+      levels: [socket.data.level, partnerSock ? partnerSock.data.level : ""],
+    });
+    socket.data.lastCall = rec;
+    if (partnerSock) partnerSock.data.lastCall = rec;
+  }
   socket.data.callStart = null;
   // Remember who they last talked to, so a report right after the call still counts
   socket.data.lastPartnerId = pid;
@@ -239,6 +248,14 @@ io.on("connection", (socket) => {
     }
   });
 
+  // Thumbs up/down after a call (once per call)
+  socket.on("rate", (up) => {
+    const rec = socket.data.lastCall;
+    if (!rec || socket.data.ratedCall === rec) return;
+    socket.data.ratedCall = rec;
+    stats.rate(rec, up === true);
+  });
+
   socket.on("leave", () => {
     endPair(socket, "left");
     removeFromQueue(socket);
@@ -257,7 +274,7 @@ io.on("connection", (socket) => {
       reports.set(key, entry);
       console.log(`[report] ${key} now has ${entry.count} report(s)`);
     }
-    endPair(socket, "left");
+    endPair(socket, "report");
     if (entry.count >= REPORTS_TO_BAN) {
       bans.set(key, Date.now() + BAN_HOURS * 3600 * 1000);
       stats.ban();
