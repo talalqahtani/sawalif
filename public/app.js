@@ -449,6 +449,7 @@
 
   document.querySelectorAll("[data-rate]").forEach((b) =>
     b.addEventListener("click", () => {
+      socket.emit("rate", b.dataset.rate === "up");
       b.classList.add("chosen");
       $("rate-box").classList.add("hidden");
       $("rate-thanks").classList.remove("hidden");
