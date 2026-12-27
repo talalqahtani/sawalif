@@ -12,7 +12,7 @@ try {
   stats = require("./stats");
 } catch {
   const noop = () => {};
-  stats = { init: noop, visit: noop, online: noop, join: noop, callStart: noop, callEnd: noop, rate: noop, skip: noop, report: noop, ban: noop, phrase: noop, summary: () => ({}), renderPage: () => "" };
+  stats = { init: noop, visit: noop, online: noop, join: noop, callStart: noop, callEnd: noop, rate: noop, feedback: noop, skip: noop, report: noop, ban: noop, phrase: noop, summary: () => ({}), renderPage: () => "" };
 }
 
 const PORT = process.env.PORT || 3000;
@@ -68,6 +68,7 @@ const waiting = []; // sockets waiting for a partner
 const partners = new Map(); // socket.id -> partner socket.id
 const reports = new Map(); // clientKey -> { count, reporters:Set }
 const bans = new Map(); // clientKey -> ban expiry timestamp
+const feedbackTimes = new Map(); // clientKey -> recent suggestion timestamps
 const lastPartner = new Map(); // socket.id -> last partner clientKey (to avoid instant rematch)
 
 const LEVELS = ["any", "beginner", "intermediate", "advanced"];
@@ -246,6 +247,21 @@ io.on("connection", (socket) => {
       io.to(pid).emit("phrase", index);
       stats.phrase(index);
     }
+  });
+
+  // Suggestions from the home page (no name, max 3 per hour per network)
+  socket.on("feedback", (text, cb) => {
+    const reply = typeof cb === "function" ? cb : () => {};
+    if (typeof text !== "string") return reply({ ok: false });
+    const clean = text.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim().slice(0, 500);
+    if (clean.length < 3) return reply({ ok: false });
+    const now = Date.now();
+    const list = (feedbackTimes.get(socket.data.key) || []).filter((t) => now - t < 3600 * 1000);
+    if (list.length >= 3) return reply({ ok: false, error: "limit" });
+    list.push(now);
+    feedbackTimes.set(socket.data.key, list);
+    stats.feedback(clean);
+    reply({ ok: true });
   });
 
   // Thumbs up/down after a call (once per call)

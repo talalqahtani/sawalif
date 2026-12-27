@@ -116,6 +116,12 @@ function callEnd(seconds, info = {}) {
   touch();
   return rec;
 }
+function feedback(text) {
+  if (!data.feedback) data.feedback = [];
+  data.feedback.push({ at: Date.now(), text });
+  if (data.feedback.length > 500) data.feedback.shift();
+  touch();
+}
 function rate(rec, up) {
   const d = day();
   if (up) d.ratesUp = (d.ratesUp || 0) + 1; else d.ratesDown = (d.ratesDown || 0) + 1;
@@ -208,6 +214,10 @@ function renderPage(onlineNow) {
   const logRows = todayLog
     .map((c) => `<tr><td>${esc(timeFmt.format(new Date(c.at)))}</td><td><b>${fmtDur(c.sec)}</b></td><td>${"👍".repeat(c.up || 0)}${"👎".repeat(c.down || 0) || (c.up ? "" : "-")}</td><td>${esc(endLbl[c.end] || "-")}</td><td>${esc((c.lv || []).map((l) => lvLbl[l] || "-").join(" / ") || "-")}</td></tr>`)
     .join("");
+  const fb = (data.feedback || []).slice().reverse();
+  const fbItems = fb
+    .map((f) => `<div class="fb"><div class="fb-at">${esc(fullFmt.format(new Date(f.at)))}</div><div class="fb-text">${esc(f.text)}</div></div>`)
+    .join("");
   const phraseRows = PHRASES.map((p, i) => `<tr><td dir="ltr" style="text-align:left">${esc(p)}</td><td>${w.phrases[i]}</td></tr>`).join("");
 
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -228,6 +238,9 @@ h1{font-size:20px;margin:0 0 2px}h2{font-size:16px;margin:26px 0 10px}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;font-size:13px}
 th,td{padding:8px 6px;border-bottom:1px solid #eef2f2;text-align:center}th{background:#f1f5f5;font-weight:600;font-size:12px}
 .scroll{overflow-x:auto}
+.fbs{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto}
+.fb{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+.fb-at{font-size:11px;color:#94a3b8;margin-bottom:4px}.fb-text{font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .note{background:#fff7e6;border:1px solid #f5deb3;border-radius:10px;padding:10px;font-size:12px;color:#7a5b16;margin-top:18px;line-height:1.6}
 </style></head><body><main>
 <h1>إحصائيات جلسة إنجليزي</h1>
@@ -248,6 +261,9 @@ ${card("مكالمات أطول من دقيقة", pct(t.longCalls, t.calls) + "%
 ${card("ضغطوا التالي (سكب)", t.skips)}
 ${card("بلاغات", t.reports, t.bans ? `${t.bans} إيقاف` : "")}
 </div>
+
+<h2>💡 اقتراحات الزوار (${fb.length})</h2>
+<div class="fbs">${fbItems || '<div class="fb"><div class="fb-text" style="color:#94a3b8">ما وصلت اقتراحات للحين</div></div>'}</div>
 
 <h2>مكالمات اليوم (${todayLog.length})</h2>
 <div class="grid" style="margin-bottom:10px">
@@ -289,4 +305,4 @@ function init() {
   process.on("SIGINT", flush);
 }
 
-module.exports = { init, visit, online, join, callStart, callEnd, rate, skip, report, ban, phrase, summary, renderPage, save };
+module.exports = { init, visit, online, join, callStart, callEnd, rate, feedback, skip, report, ban, phrase, summary, renderPage, save };
