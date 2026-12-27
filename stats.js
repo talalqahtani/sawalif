@@ -212,7 +212,7 @@ function renderPage(onlineNow) {
   const endLbl = { next: "ضغط التالي", left: "انتهت", report: "بلاغ" };
   const lvLbl = { beginner: "مبتدئ", intermediate: "متوسط", any: "-" };
   const logRows = todayLog
-    .map((c) => `<tr><td>${esc(timeFmt.format(new Date(c.at)))}</td><td><b>${fmtDur(c.sec)}</b></td><td>${"👍".repeat(c.up || 0)}${"👎".repeat(c.down || 0) || (c.up ? "" : "-")}</td><td>${esc(endLbl[c.end] || "-")}</td><td>${esc((c.lv || []).map((l) => lvLbl[l] || "-").join(" / ") || "-")}</td></tr>`)
+    .map((c) => `<tr${c.sec >= 180 ? ' class="good"' : ""}><td>${esc(timeFmt.format(new Date(c.at)))}</td><td><b>${fmtDur(c.sec)}</b></td><td>${"👍".repeat(c.up || 0)}${"👎".repeat(c.down || 0) || (c.up ? "" : "-")}</td><td>${esc(endLbl[c.end] || "-")}</td><td>${esc((c.lv || []).map((l) => lvLbl[l] || "-").join(" / ") || "-")}</td></tr>`)
     .join("");
   const fb = (data.feedback || []).slice().reverse();
   const fbItems = fb
@@ -223,6 +223,7 @@ function renderPage(onlineNow) {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><meta http-equiv="refresh" content="60"><title>إحصائيات جلسة إنجليزي</title>
 <style>
+tr.good td{background:#fde8e8;color:#b42318}tr.good td b{color:#b42318}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f6f8f8;color:#0f172a}
 main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
 h1{font-size:20px;margin:0 0 2px}h2{font-size:16px;margin:26px 0 10px}
@@ -269,6 +270,7 @@ ${card("بلاغات", t.reports, t.bans ? `${t.bans} إيقاف` : "")}
 <div class="grid" style="margin-bottom:10px">
 ${card("أطول مكالمة اليوم", fmtDur(todayLog.reduce((m, c) => Math.max(m, c.sec), 0)))}
 ${card("انبسطوا 👍", day().ratesUp || 0, (day().ratesDown || 0) + " ما عجبتهم 👎")}
+${card("🔴 فوق 3 دقايق", todayLog.filter((c) => c.sec >= 180).length, "من " + todayLog.length + " مكالمة")}
 </div>
 <div class="scroll"><table><tr><th>الوقت</th><th>المدة</th><th>التقييم</th><th>كيف انتهت</th><th>المستوى</th></tr>${logRows || '<tr><td colspan="5">ما صارت مكالمات اليوم للحين</td></tr>'}</table></div>
 

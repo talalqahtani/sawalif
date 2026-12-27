@@ -29,9 +29,41 @@ const io = new Server(server, { cors: { origin: false } });
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// ICE servers for WebRTC. Add a TURN server through env vars for users on strict networks.
-app.get("/config", (req, res) => {
-  const iceServers = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+// ICE servers for WebRTC.
+// Phones on mobile networks often can't connect directly, so a TURN relay is needed.
+// Option 1 (recommended): Cloudflare TURN, set CF_TURN_KEY_ID and CF_TURN_API_TOKEN.
+// Option 2: any TURN server, set TURN_URL (comma separated), TURN_USER and TURN_PASS.
+let cfCache = { servers: null, until: 0 };
+async function cloudflareTurn() {
+  const id = process.env.CF_TURN_KEY_ID, token = process.env.CF_TURN_API_TOKEN;
+  if (!id || !token) return null;
+  if (cfCache.servers && Date.now() < cfCache.until) return cfCache.servers;
+  try {
+    const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ ttl: 86400 }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!r.ok) throw new Error("status " + r.status);
+    const j = await r.json();
+    const list = Array.isArray(j.iceServers) ? j.iceServers : j.iceServers ? [j.iceServers] : [];
+    // Browsers warn about port 53, so drop those URLs
+    const servers = list
+      .map((s) => ({ ...s, urls: [].concat(s.urls).filter((u) => !/:53\b/.test(u)) }))
+      .filter((s) => s.urls.length);
+    cfCache = { servers, until: Date.now() + 6 * 3600 * 1000 }; // reuse for 6 hours (credentials last 24)
+    return servers;
+  } catch (e) {
+    console.warn("Cloudflare TURN failed:", e.message);
+    return cfCache.servers; // keep using the last good ones if any
+  }
+}
+
+app.get("/config", async (req, res) => {
+  const iceServers = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+  const cf = await cloudflareTurn();
+  if (cf && cf.length) iceServers.push(...cf);
   if (process.env.TURN_URL) {
     iceServers.push({
       urls: process.env.TURN_URL.split(","),
@@ -39,7 +71,8 @@ app.get("/config", (req, res) => {
       credential: process.env.TURN_PASS || "",
     });
   }
-  res.json({ iceServers, callLimitMinutes: CALL_LIMIT_MINUTES });
+  res.set("Cache-Control", "no-store");
+  res.json({ iceServers, callLimitMinutes: CALL_LIMIT_MINUTES, turn: iceServers.length > 1 });
 });
 
 app.get("/health", (req, res) => res.send("ok"));
