@@ -5,7 +5,7 @@
   const T = {
     ar: {
       brand: "جلسة إنجليزي", online: "الموجودين حالياً:",
-      heroLine: "محادثة إنجليزي صوتية",
+      heroLine: "محادثـــــة إنجليـــــــزي صـــوتيـــة",
       pVoice: "صوت فقط", pCam: "بدون كاميرا", pReg: "بدون تسجيل", pEmb: "بدون إحراج",
       you: "أنت", partner: "شريكك",
       heroTitle: "ودك تمارس الإنجليزي بس ما عندك أحد؟",
@@ -93,6 +93,7 @@
     $("lang-btn").textContent = t("langBtn");
     $("mute-btn").querySelector("[data-i18n]").textContent = muted ? t("unmute") : t("mute");
     if (inCall && connected) $("call-status").textContent = t("live");
+    if (inCall) showPartner();
   }
 
   function show(name) {
@@ -179,11 +180,12 @@
   });
 
   // ---------- call ----------
-  socket.on("matched", async ({ partnerName: pName, initiator }) => {
+  socket.on("matched", async ({ partnerName: pName, partnerLevel: pLevel, initiator }) => {
     partnerName = pName || "";
+    partnerLevel = pLevel || "";
     inCall = true;
     connected = false;
-    $("partner-name").textContent = partnerName || t("partner");
+    showPartner();
     $("call-status").textContent = t("connecting");
     $("call-status").classList.remove("live");
     $("timer").textContent = "00:00";
@@ -209,6 +211,7 @@
       const audio = $("remote-audio");
       audio.srcObject = ev.streams[0];
       audio.play().catch(() => {});
+      watchLevels(ev.streams[0]);
     };
     pc.onicecandidate = (ev) => {
       if (ev.candidate) socket.emit("signal", { candidate: ev.candidate });
@@ -258,6 +261,49 @@
     }
     $("remote-audio").srcObject = null;
     connected = false;
+    stopLevels();
+  }
+
+  // ---------- who is talking (rings on the chair) ----------
+  let audioCtx = null, levelRaf = 0, levelSrcs = [];
+  function watchLevels(remoteStream) {
+    stopLevels();
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      const mk = (stream) => {
+        const src = audioCtx.createMediaStreamSource(stream);
+        const an = audioCtx.createAnalyser(); an.fftSize = 512;
+        src.connect(an); levelSrcs.push(src);
+        return an;
+      };
+      const remote = mk(remoteStream);
+      const local = localStream ? mk(localStream) : null;
+      const buf = new Uint8Array(512);
+      const level = (an) => {
+        an.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+        return Math.sqrt(sum / buf.length);
+      };
+      let rHold = 0, lHold = 0;
+      const tick = () => {
+        const r = level(remote), l = local && !muted ? level(local) : 0;
+        rHold = r > 0.035 ? 8 : Math.max(0, rHold - 1);
+        lHold = l > 0.035 ? 8 : Math.max(0, lHold - 1);
+        $("partner-seat").classList.toggle("talking", rHold > 0);
+        $("you-seat").classList.toggle("talking", lHold > 0);
+        $("talk-wave").classList.toggle("on", rHold > 0 || lHold > 0);
+        levelRaf = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (e) { /* level meter is only decoration */ }
+  }
+  function stopLevels() {
+    cancelAnimationFrame(levelRaf);
+    levelSrcs.forEach((s) => { try { s.disconnect(); } catch (e) { /* ignore */ } });
+    levelSrcs = [];
+    ["partner-seat", "you-seat", "talk-wave"].forEach((id) => { const el = $(id); if (el) el.classList.remove("talking", "on"); });
   }
 
   function startTimer() {
@@ -281,7 +327,6 @@
     if (localStream) localStream.getAudioTracks().forEach((tr) => { tr.enabled = !m; });
     const btn = $("mute-btn");
     btn.setAttribute("aria-pressed", String(m));
-    btn.querySelector(".ico").textContent = m ? "🔇" : "🎙️";
     btn.querySelector("[data-i18n]").textContent = m ? t("unmute") : t("mute");
   }
 
@@ -296,7 +341,14 @@
     { en: "Can you ask me a question?", ar: "اسألني سؤال" },
   ];
   let partnerName = "";
+  let partnerLevel = "";
   let lastPhraseAt = 0;
+
+  function showPartner() {
+    $("partner-name").textContent = partnerName || t("partner");
+    const lv = partnerLevel === "beginner" ? t("lvlBeg") : partnerLevel === "intermediate" ? t("lvlInt") : "";
+    $("partner-level").textContent = lv ? " · " + lv : "";
+  }
 
   (function buildPhrases() {
     const panel = $("phrases-panel");

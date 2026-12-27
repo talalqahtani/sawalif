@@ -275,3 +275,46 @@ html[dir="ltr"] .hero-title { font-size: clamp(20px, 6.2vw, 26px); }
 .tip { background: #fff; border: 1px solid var(--line); }
 .round { background: #fff; }
 #screen-home ~ .screen .scene, #screen-wait .scene { width: min(100%, 400px); }
+
+/* ---------- Call screen (seats) ---------- */
+.call-pill { display: flex; justify-content: center; align-items: center; gap: 8px; width: max-content; margin: 6px auto 0; background: #E3EEEC; color: var(--brand); font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 20px; }
+.call-pill .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block; }
+.call-pill:has(.live) .live-dot { background: #16a34a; }
+.call-pill .sep { opacity: .6; }
+.call-pill .timer { direction: ltr; font-variant-numeric: tabular-nums; color: var(--brand); margin: 0; font-weight: 700; }
+#call-status.live { color: var(--brand); }
+.call-scene { margin: 14px auto 4px; }
+.seat-partner { left: 23.8%; top: 45%; width: 16cqw; height: 16cqw; }
+.seat-partner .avatar { width: 16cqw; height: 16cqw; border-radius: 50%; background: var(--brand); margin: 0; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+.seat-partner .avatar svg { width: 52%; height: 52%; }
+.seat-partner .ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 3px solid rgba(31, 106, 104, .55); transform: translate(-50%, -50%) scale(.8); opacity: 0; transition: opacity .25s; width: 22cqw; height: 22cqw; }
+.seat-partner .ring.r2 { width: 28cqw; height: 28cqw; border-width: 2px; }
+.seat-partner.talking .ring { opacity: 1; animation: talkRing 1.2s ease-out infinite; }
+.seat-partner.talking .ring.r2 { animation-delay: .35s; }
+@keyframes talkRing { from { transform: translate(-50%, -50%) scale(.8); opacity: .9; } to { transform: translate(-50%, -50%) scale(1.1); opacity: 0; } }
+.call-scene .seat-you { transition: transform .2s; }
+.call-scene .seat-you.talking { transform: translate(-50%, -50%) scale(1.08); text-shadow: 0 0 18px rgba(31, 106, 104, .35); }
+.talk-wave { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); display: flex; gap: .9cqw; align-items: center; height: 8cqw; opacity: .35; transition: opacity .25s; }
+.talk-wave b { display: block; width: 1.1cqw; height: calc(var(--h) * .22cqw); border-radius: 1cqw; background: #1f6a68; }
+.talk-wave.on { opacity: 1; }
+.talk-wave.on b { animation: waveBar .7s ease-in-out infinite alternate; }
+.talk-wave.on b:nth-child(2n) { animation-delay: .2s; }
+.talk-wave.on b:nth-child(3n) { animation-delay: .4s; }
+@keyframes waveBar { from { transform: scaleY(.45); } to { transform: scaleY(1.15); } }
+.call-who { text-align: center; font-size: 14px; color: #4b5560; margin: 2px 0 12px; }
+.phrases-btn { height: 52px; padding: 0; border-radius: 26px; background: #fff; border: 1.5px solid #1f6a68; color: var(--brand); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.phrases-btn[aria-expanded="true"] { background: #E3EEEC; }
+.phrases-panel { background: #fff; border-radius: 18px; }
+.bubble.theirs .text { background: #fff; border: 1px solid var(--line); }
+.dock { margin-top: 16px; background: #fff; border: 1px solid #e9e1d6; border-radius: 28px; padding: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; box-shadow: 0 14px 30px rgba(60, 50, 30, .08); }
+.dk { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px; border-radius: 20px; border: 0; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .12s, filter .12s; }
+.dk:active { transform: scale(.96); }
+.dk-mute { color: var(--brand); background: #F3EEE7; }
+.dk-mute .ic-off { display: none; }
+.dk-mute[aria-pressed="true"] { background: #0f2a2b; color: #fff; }
+.dk-mute[aria-pressed="true"] .ic-on { display: none; }
+.dk-mute[aria-pressed="true"] .ic-off { display: block; }
+.dk-next { color: #fff; background: linear-gradient(160deg, #2a8a8c, #135b5d); }
+html[dir="ltr"] .dk-next .chev { transform: scaleX(-1); transform-origin: 12px 12px; }
+.dk-end { color: #d92d20; background: #FDEDEC; }
+.report-link { margin-top: 14px; font-size: 13px; text-decoration: none; }
