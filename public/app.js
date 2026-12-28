@@ -105,7 +105,12 @@
   }
 
   // ---------- state ----------
-  const socket = io({ transports: ["websocket", "polling"] });
+  let did = "";
+  try {
+    did = localStorage.getItem("jalsa_did") || "";
+    if (!did) { did = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("jalsa_did", did); }
+  } catch (e) {}
+  const socket = io({ transports: ["websocket", "polling"], auth: { did } });
   let config = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }], callLimitMinutes: 0 };
   let localStream = null;
   let pc = null;
@@ -229,6 +234,7 @@
     pc.onconnectionstatechange = () => {
       if (!pc) return;
       if (pc.connectionState === "connected" && !connected) {
+        socket.emit("audio-ok");
         connected = true;
         $("call-status").textContent = t("live");
         $("call-status").classList.add("live");
