@@ -164,6 +164,7 @@ function pair(socket, other) {
   const startedAt = Date.now();
   socket.data.callStart = startedAt;
   other.data.callStart = startedAt;
+  socket.data.audioOk = other.data.audioOk = false;
   stats.callStart();
   const topic = socket.data.topic !== "any" ? socket.data.topic : other.data.topic;
   const seed = Math.floor(Math.random() * 1000);
@@ -215,6 +216,8 @@ function endPair(socket, reason) {
       start: socket.data.callStart,
       reason,
       levels: [socket.data.level, partnerSock ? partnerSock.data.level : ""],
+      people: [socket.data.pid, partnerSock ? partnerSock.data.pid : ""],
+      audio: !!(socket.data.audioOk || (partnerSock && partnerSock.data.audioOk)),
     });
     socket.data.lastCall = rec;
     if (partnerSock) partnerSock.data.lastCall = rec;
@@ -235,6 +238,9 @@ function endPair(socket, reason) {
 // ---------- sockets ----------
 io.on("connection", (socket) => {
   socket.data.key = clientKey(socket);
+  // Anonymous device id (random, from the browser) to count talk minutes per person
+  const did = String((socket.handshake.auth && socket.handshake.auth.did) || "").replace(/[^a-z0-9]/gi, "").slice(0, 40);
+  socket.data.pid = did || socket.data.key;
   stats.visit(socket.data.key);
   broadcastOnline();
 
@@ -298,6 +304,9 @@ io.on("connection", (socket) => {
   });
 
   // Thumbs up/down after a call (once per call)
+  socket.on("audio-ok", () => {
+    if (partners.get(socket.id)) socket.data.audioOk = true;
+  });
   socket.on("rate", (up) => {
     const rec = socket.data.lastCall;
     if (!rec || socket.data.ratedCall === rec) return;

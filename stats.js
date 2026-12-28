@@ -110,9 +110,18 @@ function callEnd(seconds, info = {}) {
   d.callSeconds += seconds;
   if (seconds >= 60) d.longCalls += 1;
   if (!d.callLog) d.callLog = [];
-  const rec = { at: info.start || Date.now() - seconds * 1000, sec: Math.round(seconds), end: info.reason || "", lv: info.levels || [], up: 0, down: 0 };
+  const rec = { at: info.start || Date.now() - seconds * 1000, sec: Math.round(seconds), end: info.reason || "", lv: info.levels || [], up: 0, down: 0, ok: info.audio === undefined ? null : !!info.audio };
   d.callLog.push(rec);
   if (d.callLog.length > 300) d.callLog.shift();
+  // Talk minutes per person per day. Calls under 30s (skips) are not counted.
+  if (seconds >= 30) {
+    if (!d.talk) d.talk = {};
+    for (const p of info.people || []) {
+      if (!p) continue;
+      const h = require("crypto").createHash("sha1").update(String(p)).digest("hex").slice(0, 12);
+      d.talk[h] = (d.talk[h] || 0) + seconds;
+    }
+  }
   touch();
   return rec;
 }
@@ -209,10 +218,25 @@ function renderPage(onlineNow) {
     )
     .join("");
   const todayLog = (day().callLog || []).slice().reverse();
+  const buckets = (vals) => {
+    const b = [0, 0, 0, 0];
+    for (const v of vals) b[v < 300 ? 0 : v < 600 ? 1 : v < 1200 ? 2 : 3]++;
+    return b;
+  };
+  const tb = buckets(Object.values(day().talk || {}));
+  const tbTotal = tb.reduce((x, y) => x + y, 0);
+  const talkBlock = `<h3 style="font-size:15px;margin:18px 0 4px">⏱️ كم سولف كل شخص اليوم</h3>
+<p style="font-size:12px;color:#94a3b8;margin:0 0 10px">مجموع مكالماته في اليوم · المكالمات الأقل من 30 ثانية ما تنحسب · ${tbTotal} شخص</p>
+<div class="grid" style="margin-bottom:14px">
+${card("أقل من 5 دقايق", tb[0], "شخص")}
+${card("من 5 إلى 10 دقايق", tb[1], "شخص")}
+${card("من 10 إلى 20 دقيقة", tb[2], "شخص")}
+${card("أكثر من 20 دقيقة", tb[3], "شخص")}
+</div>`;
   const endLbl = { next: "ضغط التالي", left: "انتهت", report: "بلاغ" };
   const lvLbl = { beginner: "مبتدئ", intermediate: "متوسط", any: "-" };
   const logRows = todayLog
-    .map((c) => `<tr${c.sec >= 180 ? ' class="good"' : ""}><td>${esc(timeFmt.format(new Date(c.at)))}</td><td><b>${fmtDur(c.sec)}</b></td><td>${"👍".repeat(c.up || 0)}${"👎".repeat(c.down || 0) || (c.up ? "" : "-")}</td><td>${esc(endLbl[c.end] || "-")}</td><td>${esc((c.lv || []).map((l) => lvLbl[l] || "-").join(" / ") || "-")}</td></tr>`)
+    .map((c) => `<tr${c.sec >= 180 ? ' class="good"' : ""}><td>${esc(timeFmt.format(new Date(c.at)))}</td><td><b>${fmtDur(c.sec)}</b></td><td>${c.ok === true ? "✅" : c.ok === false ? "❌" : "-"}</td><td>${"👍".repeat(c.up || 0)}${"👎".repeat(c.down || 0) || (c.up ? "" : "-")}</td><td>${esc(endLbl[c.end] || "-")}</td><td>${esc((c.lv || []).map((l) => lvLbl[l] || "-").join(" / ") || "-")}</td></tr>`)
     .join("");
   const fb = (data.feedback || []).slice().reverse();
   const fbItems = fb
@@ -270,9 +294,11 @@ ${card("بلاغات", t.reports, t.bans ? `${t.bans} إيقاف` : "")}
 <div class="grid" style="margin-bottom:10px">
 ${card("أطول مكالمة اليوم", fmtDur(todayLog.reduce((m, c) => Math.max(m, c.sec), 0)))}
 ${card("انبسطوا 👍", day().ratesUp || 0, (day().ratesDown || 0) + " ما عجبتهم 👎")}
+${card("❌ ما وصل الصوت", todayLog.filter((c) => c.ok === false).length, "من " + todayLog.length + " مكالمة")}
 ${card("🔴 فوق 3 دقايق", todayLog.filter((c) => c.sec >= 180).length, "من " + todayLog.length + " مكالمة")}
 </div>
-<div class="scroll"><table><tr><th>الوقت</th><th>المدة</th><th>التقييم</th><th>كيف انتهت</th><th>المستوى</th></tr>${logRows || '<tr><td colspan="5">ما صارت مكالمات اليوم للحين</td></tr>'}</table></div>
+${talkBlock}
+<div class="scroll"><table><tr><th>الوقت</th><th>المدة</th><th>الصوت</th><th>التقييم</th><th>كيف انتهت</th><th>المستوى</th></tr>${logRows || '<tr><td colspan="6">ما صارت مكالمات اليوم للحين</td></tr>'}</table></div>
 
 <h2>آخر ٧ أيام</h2>
 <div class="grid">
