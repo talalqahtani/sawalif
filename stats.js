@@ -125,6 +125,13 @@ function callEnd(seconds, info = {}) {
   touch();
   return rec;
 }
+function qcard(kind) {
+  const d = day();
+  const k = { open: "helpOpen", topic: "topicPick", more: "qMore", tr: "trUse" }[kind];
+  if (!k) return;
+  d[k] = (d[k] || 0) + 1;
+  touch();
+}
 function feedback(text) {
   if (!data.feedback) data.feedback = [];
   data.feedback.push({ at: Date.now(), text });
@@ -294,6 +301,8 @@ ${card("بلاغات", t.reports, t.bans ? `${t.bans} إيقاف` : "")}
 <div class="grid" style="margin-bottom:10px">
 ${card("أطول مكالمة اليوم", fmtDur(todayLog.reduce((m, c) => Math.max(m, c.sec), 0)))}
 ${card("انبسطوا 👍", day().ratesUp || 0, (day().ratesDown || 0) + " ما عجبتهم 👎")}
+${card("🆘 ضغطوا «افزع لي»", day().helpOpen || 0, "اختاروا موضوع " + (day().topicPick || 0) + " · سؤال ثاني " + (day().qMore || 0))}
+${card("🔤 استخدموا الترجمة", day().trUse || 0, "مرة اليوم")}
 ${card("❌ ما وصل الصوت", todayLog.filter((c) => c.ok === false).length, "من " + todayLog.length + " مكالمة")}
 ${card("🔴 فوق 3 دقايق", todayLog.filter((c) => c.sec >= 180).length, "من " + todayLog.length + " مكالمة")}
 </div>
@@ -315,8 +324,6 @@ ${card("مكالمات أطول من دقيقة", pct(w.longCalls, w.calls) + "%
 <h2>كل يوم</h2>
 <div class="scroll"><table><tr><th>اليوم</th><th>زوار</th><th>مكالمات</th><th>متوسط المدة</th><th>أطول من دقيقة</th><th>سكب</th><th>بلاغات</th><th>أعلى عدد</th></tr>${rows || '<tr><td colspan="8">لا توجد بيانات بعد</td></tr>'}</table></div>
 
-<h2>زر «ما أعرف وش أقول» (آخر ٧ أيام)</h2>
-<table><tr><th>العبارة</th><th>عدد مرات الإرسال</th></tr>${phraseRows}</table>
 
 <div class="note">بدأ جمع الإحصائيات: ${esc(fullFmt.format(new Date(s.firstStart)))} · آخر تشغيل للسيرفر: ${esc(fullFmt.format(new Date(s.lastStart)))}<br>
 الأرقام تنحفظ في ملف على السيرفر. في الخطة المجانية ممكن تنمسح لما السيرفر ينام أو تنشر تحديث جديد.</div>
@@ -333,4 +340,4 @@ function init() {
   process.on("SIGINT", flush);
 }
 
-module.exports = { init, visit, online, join, callStart, callEnd, rate, feedback, skip, report, ban, phrase, summary, renderPage, save };
+module.exports = { qcard, init, visit, online, join, callStart, callEnd, rate, feedback, skip, report, ban, phrase, summary, renderPage, save };

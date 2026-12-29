@@ -75,6 +75,40 @@ app.get("/config", async (req, res) => {
   res.json({ iceServers, callLimitMinutes: CALL_LIMIT_MINUTES, turn: iceServers.length > 1 });
 });
 
+// Translation backup (used when the free service refuses the user's phone).
+// Optional: set MYMEMORY_EMAIL in Render to raise the free daily limit.
+const trHits = new Map();
+const trCache = new Map();
+app.get("/translate", async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 200);
+  const pair = req.query.pair === "en|ar" ? "en|ar" : "ar|en";
+  if (!q) return res.status(400).json({ error: "empty" });
+  const ip = String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+  const now = Date.now();
+  const hits = (trHits.get(ip) || []).filter((x) => now - x < 60000);
+  if (hits.length >= 20) return res.status(429).json({ error: "limit" });
+  hits.push(now); trHits.set(ip, hits);
+  const key = pair + "|" + q;
+  if (trCache.has(key)) return res.json({ text: trCache.get(key) });
+  try {
+    let url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(q) + "&langpair=" + pair;
+    if (process.env.MYMEMORY_EMAIL) url += "&de=" + encodeURIComponent(process.env.MYMEMORY_EMAIL);
+    const r = await fetch(url, { signal: AbortSignal.timeout(7000) });
+    const j = await r.json();
+    let text = j && j.responseData && j.responseData.translatedText;
+    const ms = ((j && j.matches) || []).filter((m) => m.translation && Number(m.match) >= 0.8 && Number(m.quality) > 0);
+    ms.sort((x, y) => Number(y.quality) - Number(x.quality) || Number(y.match) - Number(x.match));
+    if (ms.length && Number(ms[0].quality) >= 50) text = ms[0].translation;
+    text = String(text || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+    if (!text || j.quotaFinished || /MYMEMORY WARNING/i.test(text)) return res.status(503).json({ error: "unavailable" });
+    if (trCache.size > 2000) trCache.clear();
+    trCache.set(key, text);
+    res.json({ text });
+  } catch (e) {
+    res.status(503).json({ error: "unavailable" });
+  }
+});
+
 app.get("/health", (req, res) => res.send("ok"));
 
 // ---------- private stats page: /stats?key=YOUR_STATS_KEY ----------
@@ -304,6 +338,9 @@ io.on("connection", (socket) => {
   });
 
   // Thumbs up/down after a call (once per call)
+  socket.on("qcard", (kind) => {
+    if (["open", "topic", "more", "tr"].includes(kind) && stats.qcard) stats.qcard(kind);
+  });
   socket.on("audio-ok", () => {
     if (partners.get(socket.id)) socket.data.audioOk = true;
   });
