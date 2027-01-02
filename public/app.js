@@ -29,7 +29,7 @@
       confirmReport: "متأكد تبي تبلّغ عن هذا الشخص؟ بتنتهي المكالمة.",
       bannedTitle: "تم إيقافك مؤقتًا", bannedSub: (h) => `وصلتنا بلاغات عن حسابك. تقدر ترجع بعد ${h} ساعة.`,
       timeUp: "خلص وقت المكالمة.",
-      errName: "اكتب اسمك.", errGender: "اختر رجل أو امرأة.", errAdult: "لازم تضغط على مربع العمر والالتزام عشان تكمل.", errLevel: "اختر مستواك.",
+      errName: "اكتب اسمك.", errGender: "اختر رجل أو امرأة.", errAdult: "لازم تضغط على مربع العمر والالتزام عشان تكمل.", errLevel: "اختر مستواك.", errPref: "اختر مع مين تبي تسولف.", peak: "🕘 أكثر وقت يكون فيه ناس: 9:00 – 11:00 م", tgJoin: "وانضم لقناة التليجرام للتذكير 🔔", tgTap: "اضغط هنا",
       errMic: "ما قدرنا نشغّل المايك. حدّث الصفحة واضغط خذ مقعدك واختر السماح. لو ما زبط: الإعدادات ← التطبيقات ← Safari ← الميكروفون ← اسأل أو سماح.",
       errConn: "انقطع الاتصال بالسيرفر. جاري المحاولة...",
       langBtn: "English", title: "جلسة إنجليزي | محادثة إنجليزي صوتية",
@@ -60,7 +60,7 @@
       confirmReport: "Report this person? The call will end.",
       bannedTitle: "You're temporarily blocked", bannedSub: (h) => `We received reports about you. You can come back in ${h} hours.`,
       timeUp: "Call time is up.",
-      errName: "Enter your name.", errGender: "Choose man or woman.", errAdult: "Please tick the age and respect box to continue.", errLevel: "Choose your level.",
+      errName: "Enter your name.", errGender: "Choose man or woman.", errAdult: "Please tick the age and respect box to continue.", errLevel: "Choose your level.", errPref: "Choose who you want to talk with.", peak: "🕘 Busiest time: 9:00 – 11:00 PM (Saudi time)", tgJoin: "Join our Telegram channel for reminders 🔔", tgTap: "Tap here",
       errMic: "We couldn't turn on your microphone. Reload, tap Take your seat and choose Allow. On iPhone: Settings > Apps > Safari > Microphone > Ask or Allow.",
       errConn: "Lost connection to the server. Retrying...",
       langBtn: "العربية", title: "Jalsa English | Practice English with real people",
@@ -128,29 +128,25 @@
 
   // ---------- form ----------
   const form = $("join-form");
-  // Restore saved choices
-  ["gender", "pref", "level"].forEach((n) => {
-    const v = store.get(n);
-    const el = v && form.querySelector(`input[name="${n}"][value="${v}"]`);
-    if (el) el.checked = true;
-  });
+  // Nothing is pre-selected: the person picks every option each time
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = $("form-error");
     const gender = form.querySelector('input[name="gender"]:checked')?.value;
-    const pref = form.querySelector('input[name="pref"]:checked')?.value || "any";
-    const level = form.querySelector('input[name="level"]:checked')?.value || "beginner";
+    const pref = form.querySelector('input[name="pref"]:checked')?.value;
+    const level = form.querySelector('input[name="level"]:checked')?.value;
     const adult = $("adult").checked;
 
     if (!gender) return (err.textContent = t("errGender"));
+    if (!pref) return (err.textContent = t("errPref"));
+    if (!level) return (err.textContent = t("errLevel"));
     if (!adult) return (err.textContent = t("errAdult"));
     err.textContent = "";
 
     const mic = await ensureMic();
     if (mic !== true) return (err.textContent = t("errMic") + (mic ? ` (${mic})` : ""));
 
-    store.set("gender", gender); store.set("pref", pref); store.set("level", level);
     joinInfo = { gender, pref, level, adult: true };
     findPartner();
   });

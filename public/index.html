@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=7" />
+  <link rel="stylesheet" href="/style.css?v=8" />
 </head>
 <body>
   <header class="top">
@@ -37,6 +37,10 @@
       <div class="pills">
         <span data-i18n="pVoice">صوت فقط</span><span data-i18n="pCam">بدون كاميرا</span><span data-i18n="pReg">بدون تسجيل</span><span data-i18n="pEmb">بدون إحراج</span>
       </div>
+      <div class="peak">
+        <span data-i18n="peak">🕘 أكثر وقت يكون فيه ناس: 9:00 – 11:00 م</span>
+        <a class="tg" href="https://t.me/+RmhGMcKiRmRkNGI8" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.6 2.8c.9-.3 1.6.2 1.3 1.5z"/></svg><span data-i18n="tgJoin">وانضم لقناة التليجرام للتذكير 🔔</span> <u data-i18n="tgTap">اضغط هنا</u></a>
+      </div>
 
       <div class="scene" id="scene-home" aria-hidden="true">
         <img src="/seats.jpg" alt="" width="1152" height="768" />
@@ -50,11 +54,11 @@
           <label><input type="radio" name="gender" value="f" /><span data-i18n="woman">امرأة</span></label>
         </div>
         <div class="seg">
-          <label><input type="radio" name="pref" value="any" checked /><span data-i18n="anyone">أسولف مع الكل</span></label>
+          <label><input type="radio" name="pref" value="any" /><span data-i18n="anyone">أسولف مع الكل</span></label>
           <label><input type="radio" name="pref" value="same" /><span data-i18n="sameOnly">نفس الجنس فقط</span></label>
         </div>
         <div class="seg">
-          <label><input type="radio" name="level" value="beginner" checked /><span data-i18n="lvlBeg">مبتدئ</span></label>
+          <label><input type="radio" name="level" value="beginner" /><span data-i18n="lvlBeg">مبتدئ</span></label>
           <label><input type="radio" name="level" value="intermediate" /><span data-i18n="lvlInt">متوسط</span></label>
         </div>
 
@@ -183,6 +187,6 @@
   </main>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=7"></script>
+  <script src="/app.js?v=8"></script>
 </body>
 </html>
